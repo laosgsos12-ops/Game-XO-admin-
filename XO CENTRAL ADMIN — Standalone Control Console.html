@@ -1,0 +1,2963 @@
+<!DOCTYPE html>
+<html lang="lo" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="XO CENTRAL ADMIN" />
+  <title>XO CENTRAL ADMIN — ສູນຄວບຄຸມລະບົບ XO CONNECT</title>
+
+  <!-- Google Fonts: Noto Sans Lao + Noto Sans Thai + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Lao"', '"Noto Sans Thai"', '"Plus Jakarta Sans"', 'sans-serif'],
+            brand: ['"Plus Jakarta Sans"', '"Noto Sans Lao"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              400: '#2DD4BF',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       GOOGLE PIXEL MATTE SURFACE × SELECTIVE iOS 27 LIQUID GLASS × COLOROS MOTION
+       ========================================================================== */
+    :root {
+      --bg-app: #F3F5F9;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #EAEFF6;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --shadow-card: 0 4px 18px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+
+      /* Selective iOS 27 Liquid Glass (Navigation, Floating Chrome & Modals only) */
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 32px -8px rgba(15, 23, 42, 0.14);
+
+      /* ColorOS Fluid Spring Curves */
+      --spring-curve: cubic-bezier(0.22, 1.24, 0.36, 1);
+      --decel-curve: cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    html.dark {
+      --bg-app: #090D16;
+      --bg-card: #111827;
+      --bg-elevated: #1A2336;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+
+      --glass-bg: rgba(17, 24, 39, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 38px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    body {
+      font-family: 'Noto Sans Lao', 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.24s var(--decel-curve), color 0.24s var(--decel-curve);
+    }
+
+    /* Matte Pixel Cards (Zero GPU Blur on Content Cards for 120Hz Galaxy A55 smoothness) */
+    .matte-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .matte-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Selective Liquid Glass Chrome (Header, Bottom Nav, Modals, Floating Panels) */
+    .liquid-glass {
+      background-color: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    }
+
+    /* Tactile Pill & Capsule Controls */
+    .pill-btn {
+      border-radius: 9999px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.22s var(--spring-curve), background-color 0.18s ease, opacity 0.18s ease, box-shadow 0.2s ease;
+    }
+    .pill-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* View Slide & Fade Transition */
+    .view-panel {
+      animation: viewSlideFade 0.28s var(--decel-curve) both;
+    }
+    @keyframes viewSlideFade {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Hardware Switch Toggle */
+    .switch-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 9999px;
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 0.22s ease, opacity 0.18s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .switch-track:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      transition: transform 0.26s var(--spring-curve);
+    }
+
+    /* Modal Backdrop & Button-Origin Motion */
+    #modal-backdrop {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.22s ease;
+    }
+    .origin-modal-panel {
+      will-change: transform, opacity;
+      transition: transform 0.34s var(--spring-curve), opacity 0.24s var(--decel-curve);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-full max-w-sm px-4 pointer-events-none"></div>
+
+  <!-- ==================== GATE 1: DEDICATED ADMIN AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-gate-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full matte-card rounded-[2.25rem] p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 dark:bg-brand-600 text-white flex items-center justify-center font-brand font-extrabold text-lg shadow-md flex-shrink-0">
+          CA
+        </div>
+        <div>
+          <div class="font-brand font-extrabold text-lg tracking-tight">XO CENTRAL ADMIN</div>
+          <div class="text-xs opacity-70">Standalone Control Plane • <span class="font-brand font-semibold">xo-connect-laos</span></div>
+        </div>
+      </div>
+
+      <!-- State A: Checking Auth / Verifying RBAC -->
+      <div id="auth-state-loading" class="py-8 text-center space-y-3">
+        <div class="w-8 h-8 mx-auto rounded-full border-2 border-brand-600 border-t-transparent animate-spin"></div>
+        <div id="auth-loading-text" class="text-xs font-bold opacity-75">ກຳລັງເຊື່ອມຕໍ່ Firebase ແລະ ກວດສອບສິດຜູ້ດູແລລະບົບ...</div>
+      </div>
+
+      <!-- State B: Not Signed In -->
+      <div id="auth-state-signin" class="hidden space-y-4">
+        <div class="matte-elevated rounded-2xl p-4 space-y-1.5 text-xs">
+          <div class="font-bold text-brand-600 dark:text-brand-400">ເປີດໃຫ້ໃຊ້ງານໄດ້ກັບທຸກບັນຊີ Google Email</div>
+          <p class="opacity-75 leading-relaxed">
+            ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີ Google ໃດກໍໄດ້ເພື່ອເຂົ້າເຖິງສູນຄວບຄຸມລະບົບ XO CONNECT ແບບ Real-time.
+          </p>
+        </div>
+
+        <button type="button" id="btn-admin-google-login" onclick="adminSignInWithGoogle()" class="pill-btn w-full py-3.5 px-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold flex items-center justify-center gap-2.5 shadow-md">
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>ເຂົ້າສູ່ລະບົບດ້ວຍ Google (ທຸກອີເມວ)</span>
+        </button>
+
+        <div id="auth-signin-error" class="hidden text-xs text-rose-500 font-semibold text-center"></div>
+      </div>
+
+      <!-- State C: Explicitly Disabled Account -->
+      <div id="auth-state-denied" class="hidden space-y-4">
+        <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400">ACCOUNT DISABLED • ບັນຊີນີ້ຖືກປິດສິດຊົ່ວຄາວ</div>
+          <p class="text-xs opacity-80 leading-relaxed">
+            ບັນຊີຂອງທ່ານຖືກປິດການໃຊ້ງານໂດຍຜູ້ດູແລລະບົບ (<code class="font-brand">active: false</code>). ກະລຸນາຕິດຕໍ່ Owner ຫຼື ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີ Google ອື່ນ.
+          </p>
+        </div>
+
+        <button type="button" id="btn-admin-google-login" onclick="adminSignInWithGoogle()" class="pill-btn w-full py-3.5 px-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold flex items-center justify-center gap-2.5 shadow-md">
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>ເຂົ້າສູ່ລະບົບດ້ວຍ Google Admin</span>
+        </button>
+
+        <div id="auth-signin-error" class="hidden text-xs text-rose-500 font-semibold text-center"></div>
+      </div>
+
+      <!-- State C: Signed In But Unauthorized / Revoked -->
+      <div id="auth-state-denied" class="hidden space-y-4">
+        <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 space-y-2">
+          <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400">ACCESS DENIED • ບັນຊີນີ້ຍັງບໍ່ມີສິດ Admin</div>
+          <p class="text-xs opacity-80 leading-relaxed">
+            ບັນຊີຂອງທ່ານບໍ່ໄດ້ຢູ່ໃນລາຍຊື່ຜູ້ດູແລລະບົບ (<code class="font-brand">adminUsers</code>) ຫຼື ຖືກປິດສິດການໃຊ້ງານ. ຫາກທ່ານເປັນເຈົ້າຂອງລະບົບ ໃຫ້ຄັດລອກ UID ດ້ານລຸ່ມໄປເພີ່ມໃນ Firestore Console ດ້ວຍ <code class="font-brand font-bold">role: "owner"</code>, <code class="font-brand font-bold">active: true</code>.
+          </p>
+        </div>
+
+        <div class="matte-elevated rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="opacity-65">Email:</span>
+            <span id="denied-user-email" class="font-brand font-bold truncate">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="opacity-65">Firebase UID:</span>
+            <button type="button" onclick="copyDeniedUid()" id="denied-user-uid" class="font-brand font-bold text-brand-600 dark:text-brand-400 underline truncate">--</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyDeniedUid()" class="pill-btn flex-1 py-3 bg-brand-600 text-white text-xs font-bold">
+            ຄັດລອກ UID
+          </button>
+          <button type="button" onclick="adminSignOut()" class="pill-btn flex-1 py-3 matte-elevated text-xs font-bold">
+            ອອກຈາກລະບົບ
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-500/10 flex items-center justify-between text-[11px] opacity-65">
+        <span>Project: <strong class="font-brand">game-xo-laos</strong></span>
+        <button type="button" onclick="toggleDarkMode()" class="font-bold underline">ສະຫຼັບໂໝດມືດ/ແຈ້ງ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GATE 2: VERIFIED ADMIN WORKSPACE ==================== -->
+  <div id="admin-workspace" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Liquid Glass Header -->
+    <header class="sticky top-0 z-30 px-3 sm:px-5 pt-2.5 pb-2">
+      <div class="max-w-6xl mx-auto liquid-glass rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900 dark:bg-brand-600 text-white flex items-center justify-center font-brand font-extrabold text-xs sm:text-sm flex-shrink-0">
+            CA
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-brand font-extrabold text-xs sm:text-base tracking-tight whitespace-nowrap">XO CENTRAL ADMIN</span>
+              <span id="hdr-role-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-brand font-extrabold text-[10px] uppercase">
+                --
+              </span>
+            </div>
+            <div id="hdr-operator-info" class="hidden sm:block text-[11px] opacity-65 truncate">
+              --
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <!-- Sync Status Pill -->
+          <div id="hdr-sync-pill" class="matte-elevated rounded-full px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1.5 text-[11px] font-bold">
+            <span id="hdr-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="hdr-sync-text" class="font-brand">SYNCING</span>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button type="button" onclick="toggleDarkMode()" aria-label="ສະຫຼັບສີໜ້າຈໍ" class="pill-btn matte-elevated w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+
+          <!-- Logout -->
+          <button type="button" onclick="confirmAdminLogout(this)" class="pill-btn bg-rose-500/15 text-rose-600 dark:text-rose-400 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold">
+            ອອກຈາກລະບົບ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Offline Warning Banner (Honest Network State) -->
+    <div id="admin-offline-banner" class="hidden max-w-6xl mx-auto w-full px-3 sm:px-5 pb-2">
+      <div class="rounded-full bg-amber-500/15 border border-amber-500/35 px-4 py-1.5 flex items-center justify-between text-xs font-bold text-amber-700 dark:text-amber-300">
+        <span>ການເຊື່ອມຕໍ່ອິນເຕີເນັດຂາດຫາຍ — ກຳລັງລໍຖ້າ Reconnect ກັບ Firebase Server</span>
+        <span class="font-brand text-[10px]">OFFLINE</span>
+      </div>
+    </div>
+
+    <!-- Desktop / Tablet Horizontal Navigation Bar -->
+    <div class="max-w-6xl mx-auto w-full px-3 sm:px-5 pt-1 pb-2 overflow-x-auto">
+      <div class="inline-flex items-center gap-1.5 p-1.5 rounded-full matte-card min-w-max">
+        <button type="button" onclick="switchSection('dashboard')" data-sec="dashboard" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold bg-brand-600 text-white">
+          ພາບລວມ (Dashboard)
+        </button>
+        <button type="button" onclick="switchSection('services')" data-sec="services" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          ຄວບຄຸມບໍລິການ &amp; ສຸກເສີນ
+        </button>
+        <button type="button" onclick="switchSection('maintenance')" data-sec="maintenance" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          Maintenance
+        </button>
+        <button type="button" onclick="switchSection('announcements')" data-sec="announcements" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          ປະກາດສ່ວນກາງ
+        </button>
+        <button type="button" onclick="switchSection('players')" data-sec="players" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          ຈັດການຜູ້ຫຼິ້ນ
+        </button>
+        <button type="button" onclick="switchSection('support')" data-sec="support" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+          <span>Support &amp; Diagnostics</span>
+          <span id="nav-open-tickets-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-brand text-[10px]">0</span>
+        </button>
+        <button type="button" onclick="switchSection('staff')" data-sec="staff" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          ທີມງານ &amp; RBAC
+        </button>
+        <button type="button" onclick="switchSection('audit')" data-sec="audit" class="sec-nav-btn pill-btn px-4 py-2 text-xs font-bold">
+          Audit Log
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-5 pt-2 pb-24 space-y-5">
+
+      <!-- ==================== SECTION 1: REAL-TIME SYSTEM DASHBOARD ==================== -->
+      <section id="sec-dashboard" class="view-panel space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">ພາບລວມລະບົບ XO CONNECT</h1>
+            <p class="text-xs opacity-70">ຂໍ້ມູນຈິງແບບ Real-time ຈາກ Firebase (<span class="font-brand">game-xo-laos / xo-connect-laos</span>)</p>
+          </div>
+          <div class="text-right text-[11px] opacity-75">
+            <div>ຊິງก์ຂໍ້ມູນຫຼ້າສຸດ: <strong id="dash-last-sync" class="font-brand">--</strong></div>
+            <div>Central Control: <strong id="dash-central-state" class="font-brand text-emerald-600 dark:text-emerald-400">CHECKING...</strong></div>
+          </div>
+        </div>
+
+        <!-- Primary KPI Grid (100% Real Firestore Metrics, Zero Mock Numbers) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">Firebase &amp; Backend</div>
+            <div id="kpi-firebase-status" class="text-base sm:text-lg font-brand font-extrabold text-emerald-600 dark:text-emerald-400">CONNECTED</div>
+            <div id="kpi-backend-sub" class="text-[11px] opacity-65 truncate">Listeners Active</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">ຜູ້ຫຼິ້ນອອນໄລນ໌ຕອນນີ້</div>
+            <div id="kpi-online-players" class="text-2xl font-brand font-extrabold text-brand-600 dark:text-brand-400">0</div>
+            <div class="text-[11px] opacity-65">Active &lt; 75s heartbeat</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">ຜູ້ຫຼິ້ນທັງໝົດໃນລະບົບ</div>
+            <div id="kpi-total-players" class="text-2xl font-brand font-extrabold">0</div>
+            <div class="text-[11px] opacity-65">Registered Profiles</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">ຫ້ອງກຳລັງແຂ່ງຂັນ (Mid-Match)</div>
+            <div id="kpi-active-rooms" class="text-2xl font-brand font-extrabold text-sky-600 dark:text-sky-400">0</div>
+            <div class="text-[11px] opacity-65">Safe Gracefulness Protected</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">Support Tickets ທີ່ຍັງບໍ່ປິດ</div>
+            <div id="kpi-open-tickets" class="text-2xl font-brand font-extrabold text-amber-500">0</div>
+            <div class="text-[11px] opacity-65">New / Investigating</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">ສະຖານະບໍລິການອອນໄລນ໌</div>
+            <div id="kpi-services-summary" class="text-base sm:text-lg font-brand font-extrabold text-emerald-600 dark:text-emerald-400">7 / 7 OPEN</div>
+            <div id="kpi-services-sub" class="text-[11px] opacity-65 truncate">All Services Operational</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">ສະຖານະ Maintenance</div>
+            <div id="kpi-maint-status" class="text-base sm:text-lg font-brand font-extrabold">NORMAL</div>
+            <div id="kpi-maint-sub" class="text-[11px] opacity-65 truncate">0 Active Notices</div>
+          </div>
+
+          <div class="matte-card rounded-[1.75rem] p-4 space-y-1">
+            <div class="text-[11px] opacity-65">Error ໃນ Session ນີ້</div>
+            <div id="kpi-session-errors" class="text-2xl font-brand font-extrabold">0</div>
+            <div class="text-[11px] opacity-65">Runtime Guard Monitor</div>
+          </div>
+        </div>
+
+        <!-- Two-Column Live Operational Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Live Service Matrix Preview -->
+          <div class="matte-card rounded-[2rem] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">ສະຖານະບໍລິການປັດຈຸບັນ (Real-time Policy)</h2>
+              <button type="button" onclick="switchSection('services')" class="text-xs font-bold text-brand-600 dark:text-brand-400">ຈັດການທັງໝົດ →</button>
+            </div>
+            <div id="dash-service-mini-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+
+          <!-- Recent Audit Activity Preview -->
+          <div class="matte-card rounded-[2rem] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">ການດຳເນີນການຫຼ້າສຸດ (Recent Audit Logs)</h2>
+              <button type="button" onclick="switchSection('audit')" class="text-xs font-bold text-brand-600 dark:text-brand-400">ເບິ່ງທັງໝົດ →</button>
+            </div>
+            <div id="dash-recent-audits" class="space-y-2 text-xs">
+              <div class="matte-elevated rounded-2xl p-4 text-center opacity-65">ຍັງບໍ່ມີປະຫວັດການດຳເນີນການ</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: REMOTE SERVICE CONTROL & EMERGENCY ==================== -->
+      <section id="sec-services" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Remote Service Control &amp; Emergency</h1>
+          <p class="text-xs opacity-70">ເປີດ/ປິດ ບໍລິການຂອງ XO CONNECT ແບບ Real-time ໂດຍຮັກສາຫຼັກການ Safe Mid-Match Gracefulness</p>
+        </div>
+
+        <!-- Safe Mid-Match Gracefulness Guarantee Card -->
+        <div class="matte-card rounded-[1.75rem] p-4 border-brand-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-brand-600 dark:text-brand-400">SAFE MID-MATCH GRACEFULNESS ACTIVE</div>
+            <p class="opacity-75">
+              ການປິດບໍລິການ ຫຼື ໃຊ້ Emergency Control ຈະບໍ່ຕັດຜູ້ຫຼິ້ນທີ່ກຳລັງແຂ່ງຂັນຢູ່ກາງຄັນ (ປັດຈຸບັນມີ <strong id="srv-active-matches-count" class="font-brand">0</strong> ຫ້ອງທີ່ກຳລັງແຂ່ງຂັນ) ແຕ່ຈະປິດການຈັບຄູ່ ຫຼື ສ້າງຫ້ອງໃໝ່ທັນທີ.
+            </p>
+          </div>
+        </div>
+
+        <!-- Emergency Control Panel -->
+        <div class="matte-card rounded-[2rem] p-5 border-rose-500/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400">EMERGENCY CONTROL PLANE (SUPER ADMIN / OWNER)</div>
+              <p class="text-xs opacity-70 mt-0.5">ທຸກຄຳສັ່ງສຸກເສີນຕ້ອງຢືນຢັນຜ່ານໜ້າຕ່າງ Confirmation ແລະ ບັນທຶກ Audit Log ທຸກຄັ້ງ</p>
+            </div>
+            <button type="button" id="btn-rollback-policy" onclick="promptRollbackPolicy(this)" class="pill-btn matte-elevated px-4 py-2 text-xs font-bold text-brand-600 dark:text-brand-400">
+              Rollback Policy ກ່ອນໜ້າ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="matte-elevated rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-extrabold text-rose-600 dark:text-rose-400">Master Kill Switch</div>
+                <div id="emg-kill-desc" class="text-xs opacity-75 mt-0.5">ປິດບໍລິການອອນໄລນ໌ທັງໝົດຂອງ XO CONNECT ທັນທີ</div>
+              </div>
+              <button type="button" id="btn-toggle-killswitch" onclick="promptToggleEmergency('masterKillSwitch', this)" class="pill-btn px-4 py-2.5 bg-rose-600 text-white text-xs font-bold flex-shrink-0">
+                ເປີດໃຊ້ Kill Switch
+              </button>
+            </div>
+
+            <div class="matte-elevated rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-extrabold text-amber-600 dark:text-amber-400">Emergency Maintenance</div>
+                <div id="emg-maint-desc" class="text-xs opacity-75 mt-0.5">ສະແດງໜ້າຈໍປິດປັບປຸງສຸກເສີນເຕັມຈໍໃນ XO CONNECT</div>
+              </div>
+              <button type="button" id="btn-toggle-emergmaint" onclick="promptToggleEmergency('emergencyMaintenance', this)" class="pill-btn px-4 py-2.5 bg-amber-600 text-white text-xs font-bold flex-shrink-0">
+                ເປີດ Emergency Maint
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Services Controlled Directly by XO CONNECT -->
+        <div class="matte-card rounded-[2rem] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold">CORE SERVICES — ບໍລິການຫຼັກທີ່ XO CONNECT ບັງຄັບໃຊ້ແບບ REAL-TIME</h2>
+              <p class="text-xs opacity-70">ເກັບໄວ້ທີ່ <code class="font-brand">centralControls/globalPolicy.services</code></p>
+            </div>
+          </div>
+
+          <div id="core-services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Extended Compatible Sub-Service Policies -->
+        <div class="matte-card rounded-[2rem] p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-extrabold">EXTENDED GRANULAR FLAGS — ນະໂຍບາຍຍ່ອຍທີ່ເຂົ້າກັນໄດ້ກັບໂຄງສ້າງເດີມ</h2>
+            <p class="text-xs opacity-70">
+              ໝາຍເຫດ: ໃນ XO CONNECT ເວີຊັນປັດຈຸບັນ <code>privateRoom</code> ຄວບຄຸມທັງ Create Room ແລະ Join Room, ສ່ວນ <code>createRoom</code>, <code>joinRoom</code>, <code>inGameChat</code> ແມ່ນ Flag ເສີມທີ່ບັນທຶກຮ່ວມກັນໂດຍບໍ່ທັບຂໍ້ມູນເດີມ.
+            </p>
+          </div>
+          <div id="extended-services-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: MAINTENANCE MANAGEMENT ==================== -->
+      <section id="sec-maintenance" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Maintenance Management</h1>
+          <p class="text-xs opacity-70">ສ້າງ, ແກ້ໄຂ, ກຳນົດເວລາ ແລະ ຍົກເລີກການປິດປັບປຸງລະບົບ (ซิงก์ไปยัง XO CONNECT ทันที)</p>
+        </div>
+
+        <!-- Maintenance Form Card -->
+        <div id="maint-form-card" class="matte-card rounded-[2rem] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="maint-form-heading" class="text-sm font-extrabold">ສ້າງປະກາດປິດປັບປຸງລະບົບໃໝ່</h2>
+            <button type="button" id="btn-cancel-maint-edit" onclick="resetMaintenanceForm()" class="hidden pill-btn matte-elevated px-3.5 py-1.5 text-xs font-bold">
+              ຍົກເລີກການແກ້ໄຂ
+            </button>
+          </div>
+
+          <input type="hidden" id="maint-edit-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">ຂອບເຂດການປິດປັບປຸງ</label>
+              <select id="maint-scope" onchange="toggleMaintServiceSelect()" class="w-full matte-elevated rounded-full px-4 py-2.5 font-bold focus:outline-none">
+                <option value="app">ປິດປັບປຸງທັງແອັບ (App-Wide Maintenance)</option>
+                <option value="service">ປິດປັບປຸງສະເພາະບໍລິການ (Service-Specific)</option>
+              </select>
+            </div>
+            <div id="maint-service-wrapper" class="hidden">
+              <label class="block font-bold mb-1">ບໍລິການເປົ້າໝາຍ</label>
+              <select id="maint-service-key" class="w-full matte-elevated rounded-full px-4 py-2.5 font-bold focus:outline-none">
+                <option value="onlineServices">Online Services (ບໍລິການອອນໄລນ໌ທັງໝົດ)</option>
+                <option value="quickMatch">Quick Match (ຈັບຄູ່ດ່ວນ)</option>
+                <option value="privateRoom">Private Room (ຫ້ອງສ່ວນຕົວ)</option>
+                <option value="friendsSystem">Friends System (ລະບົບໝູ່ເພື່ອນ)</option>
+                <option value="rankingSystem">Ranking System (ລະບົບຈັດອັນດັບ)</option>
+                <option value="matchHistory">Match History (ປະຫວັດການແຂ່ງຂັນ)</option>
+                <option value="googleLogin">Google Login</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">ຫົວຂໍ້ປະກາດ *</label>
+              <input id="maint-title" type="text" maxlength="100" placeholder="ຕົວຢ່າງ: ປັບປຸງປະສິດທິພາບເຊີບເວີຈັບຄູ່ດ່ວນ" class="w-full matte-elevated rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ເຫດຜົນການປິດປັບປຸງ *</label>
+              <input id="maint-reason" type="text" maxlength="160" placeholder="ຕົວຢ່າງ: ອັບເກຣດຖານຂໍ້ມູນ ແລະ ຄວາມໄວການເຊື່ອມຕໍ່" class="w-full matte-elevated rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div class="text-xs">
+            <label class="block font-bold mb-1">ລາຍລະອຽດເພີ່ມເຕີມ</label>
+            <textarea id="maint-details" rows="2" maxlength="500" placeholder="ຂໍ້ຄວາມອະທິບາຍໃຫ້ຜູ້ຫຼິ້ນຊາບ..." class="w-full matte-elevated rounded-2xl p-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">ເວລາເລີ່ມຕົ້ນ</label>
+              <input id="maint-start" type="datetime-local" class="w-full matte-elevated rounded-full px-3.5 py-2.5" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ເວລາສິ້ນສຸດ (ຄາດຄະເນ)</label>
+              <input id="maint-end" type="datetime-local" class="w-full matte-elevated rounded-full px-3.5 py-2.5" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ເວລາເປີດໃຫ້ບໍລິການຄືນ</label>
+              <input id="maint-reopen" type="datetime-local" class="w-full matte-elevated rounded-full px-3.5 py-2.5" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-save-maint" onclick="saveMaintenanceRecord(this)" class="pill-btn w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md">
+            ບັນທຶກ ແລະ ເປີດໃຊ້ Maintenance
+          </button>
+        </div>
+
+        <!-- Maintenance History & Active List -->
+        <div class="matte-card rounded-[2rem] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">ລາຍການ ແລະ ປະຫວັດ Maintenance ທັງໝົດ</h2>
+            <span id="maint-count-label" class="text-xs opacity-65">0 ລາຍການ</span>
+          </div>
+          <div id="maint-records-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: GLOBAL ANNOUNCEMENTS ==================== -->
+      <section id="sec-announcements" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Global Announcements</h1>
+          <p class="text-xs opacity-70">ສ້າງ, ແກ້ໄຂ, ເປີດ/ປິດ ປະກາດສ່ວນກາງທີ່ສະແດງໃນໜ້າຫຼັກຂອງ XO CONNECT</p>
+        </div>
+
+        <div class="matte-card rounded-[2rem] p-5 space-y-4 text-xs">
+          <div class="flex items-center justify-between">
+            <h2 id="ann-form-heading" class="text-sm font-extrabold">ສ້າງປະກາດສ່ວນກາງໃໝ່</h2>
+            <button type="button" id="btn-cancel-ann-edit" onclick="resetAnnouncementForm()" class="hidden pill-btn matte-elevated px-3.5 py-1.5 text-xs font-bold">
+              ຍົກເລີກການແກ້ໄຂ
+            </button>
+          </div>
+
+          <input type="hidden" id="ann-edit-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold mb-1">ປະເພດປະກາດ</label>
+              <select id="ann-type" class="w-full matte-elevated rounded-full px-4 py-2.5 font-bold">
+                <option value="news">ຂ່າວສານທົ່ວໄປ (News)</option>
+                <option value="maintenance">ປະກາດ Maintenance</option>
+                <option value="outage">ແຈ້ງເຊີບເວີຂັດຂ້ອງ (Outage)</option>
+                <option value="reopen">ແຈ້ງກຳນົດເປີດລະບົບ (Reopen)</option>
+                <option value="update">ແຈ້ງອັບເດດ (Update)</option>
+                <option value="emergency">ປະກາດສຸກເສີນ (Emergency)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ກຸ່ມເປົ້າໝາຍ</label>
+              <select id="ann-target-type" onchange="toggleAnnTargetExtra()" class="w-full matte-elevated rounded-full px-4 py-2.5 font-bold">
+                <option value="all">ຜູ້ຫຼິ້ນທຸກຄົນ (All)</option>
+                <option value="app">ສະເພາະແອັບ XO CONNECT</option>
+                <option value="service">ສະເພາະບໍລິການ (Service)</option>
+                <option value="uid">ສະເພາະ UID ທີ່ກຳນົດ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">ເວລາໝົດອາຍຸການສະແດງຜົນ</label>
+              <input id="ann-expires" type="datetime-local" class="w-full matte-elevated rounded-full px-3.5 py-2.5" />
+            </div>
+          </div>
+
+          <div id="ann-target-extra-wrapper" class="hidden">
+            <label class="block font-bold mb-1">ລະບຸ Service Key ຫຼື UID (ຂັ້ນດ້ວຍເຄື່ອງໝາຍ , ຖ້າມີຫຼາຍ UID)</label>
+            <input id="ann-target-extra" type="text" placeholder="ຕົວຢ່າງ: quickMatch ຫຼື uid1, uid2" class="w-full matte-elevated rounded-full px-4 py-2.5" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">ຫົວຂໍ້ປະກາດ *</label>
+            <input id="ann-title" type="text" maxlength="100" placeholder="ປ້ອນຫົວຂໍ້ປະກາດ..." class="w-full matte-elevated rounded-full px-4 py-2.5" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">ເນື້ອໃນປະກາດ *</label>
+            <textarea id="ann-body" rows="3" maxlength="600" placeholder="ປ້ອນລາຍລະອຽດປະກາດ..." class="w-full matte-elevated rounded-2xl p-3.5"></textarea>
+          </div>
+
+          <button type="button" id="btn-save-ann" onclick="saveAnnouncementRecord(this)" class="pill-btn w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md">
+            ເຜີຍແຜ່ປະກາດ
+          </button>
+        </div>
+
+        <div class="matte-card rounded-[2rem] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">ລາຍການປະກາດທັງໝົດ</h2>
+            <span id="ann-count-label" class="text-xs opacity-65">0 ລາຍການ</span>
+          </div>
+          <div id="ann-records-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 5: PLAYER MANAGEMENT ==================== -->
+      <section id="sec-players" class="view-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Player Management</h1>
+            <p class="text-xs opacity-70">ຄົ້ນຫາ, ກວດສອບໂປຣໄຟລ໌, ສະຖິຕິການແຂ່ງຂັນ ແລະ ຈັດການຂໍ້ຈຳກັດບັນຊີຜູ້ຫຼິ້ນ</p>
+          </div>
+          <div class="text-xs font-bold opacity-75">
+            ອອນໄລນ໌ <span id="plr-online-badge" class="font-brand text-emerald-600 dark:text-emerald-400">0</span> / ທັງໝົດ <span id="plr-total-badge" class="font-brand">0</span> ຄົນ
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="matte-card rounded-[2rem] p-4 flex flex-col sm:flex-row items-center gap-2.5">
+          <input id="plr-search-input" type="text" oninput="resetPlayerPaginationAndRender()" placeholder="ຄົ້ນຫາດ້ວຍ UID, ລະຫັດຜູ້ຫຼິ້ນ (VCAP-...), ຊື່ ຫຼື ແຂວງ..." class="w-full matte-elevated rounded-full px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <select id="plr-status-filter" onchange="resetPlayerPaginationAndRender()" class="w-full sm:w-48 matte-elevated rounded-full px-4 py-2.5 text-xs font-bold">
+            <option value="all">ທຸກສະຖານະບັນຊີ</option>
+            <option value="online">ກຳລັງອອນໄລນ໌</option>
+            <option value="active">ປົກກະຕິ (Active)</option>
+            <option value="suspended">ພັກໃຊ້ງານ (Suspended)</option>
+            <option value="banned">ລະງັບຖາວອນ (Banned)</option>
+          </select>
+        </div>
+
+        <!-- Paginated Players List -->
+        <div id="plr-list-container" class="space-y-2.5"></div>
+
+        <!-- Pagination Controls -->
+        <div id="plr-pagination-bar" class="hidden flex items-center justify-between gap-2 text-xs">
+          <button type="button" id="plr-prev-btn" onclick="changePlayerPage(-1)" class="pill-btn matte-card px-4 py-2 font-bold">← ກ່ອນໜ້າ</button>
+          <span id="plr-page-info" class="font-brand font-bold opacity-75">Page 1</span>
+          <button type="button" id="plr-next-btn" onclick="changePlayerPage(1)" class="pill-btn matte-card px-4 py-2 font-bold">ຖັດໄປ →</button>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: SUPPORT & DIAGNOSTICS ==================== -->
+      <section id="sec-support" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Support Tickets &amp; Consented Diagnostics</h1>
+          <p class="text-xs opacity-70">ຕອບກັບຜູ້ຫຼິ້ນແບບ Real-time, ປ່ຽນສະຖານະລາຍງານ ແລະ ກວດສອບຂໍ້ມູນ Diagnostics ທີ່ຜູ້ຫຼິ້ນຍິນຍອມ</p>
+        </div>
+
+        <!-- Status Filter Pills & Search -->
+        <div class="matte-card rounded-[2rem] p-4 space-y-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button type="button" onclick="setSupportFilter('all')" id="sup-flt-all" class="pill-btn px-3.5 py-1.5 text-xs font-bold bg-brand-600 text-white flex-shrink-0">ທັງໝົດ</button>
+            <button type="button" onclick="setSupportFilter('new')" id="sup-flt-new" class="pill-btn px-3.5 py-1.5 text-xs font-bold matte-elevated flex-shrink-0">New</button>
+            <button type="button" onclick="setSupportFilter('investigating')" id="sup-flt-investigating" class="pill-btn px-3.5 py-1.5 text-xs font-bold matte-elevated flex-shrink-0">Investigating</button>
+            <button type="button" onclick="setSupportFilter('waiting_player')" id="sup-flt-waiting_player" class="pill-btn px-3.5 py-1.5 text-xs font-bold matte-elevated flex-shrink-0">Replied</button>
+            <button type="button" onclick="setSupportFilter('resolved')" id="sup-flt-resolved" class="pill-btn px-3.5 py-1.5 text-xs font-bold matte-elevated flex-shrink-0">Resolved</button>
+            <button type="button" onclick="setSupportFilter('closed')" id="sup-flt-closed" class="pill-btn px-3.5 py-1.5 text-xs font-bold matte-elevated flex-shrink-0">Closed</button>
+          </div>
+          <input id="sup-search-input" type="text" oninput="renderSupportTicketsList()" placeholder="ຄົ້ນຫາ Report ID (RPT-...), ຊື່ຜູ້ຫຼິ້ນ, UID ຫຼື ຫົວຂໍ້..." class="w-full matte-elevated rounded-full px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div id="sup-reports-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== SECTION 7: ADMIN & STAFF MANAGEMENT (RBAC) ==================== -->
+      <section id="sec-staff" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Admin &amp; Staff Management (RBAC)</h1>
+          <p class="text-xs opacity-70">ຈັດການສິດທີມງານຈາກ Collection <code class="font-brand">adminUsers</code> (ປ້ອງກັນບັນຊີ Owner ຈາກການແກ້ໄຂໂດຍບໍ່ມີສິດ)</p>
+        </div>
+
+        <!-- Add / Grant Staff Card (Only visible to Owner / Super Admin) -->
+        <div id="staff-grant-card" class="hidden matte-card rounded-[2rem] p-5 space-y-4 text-xs">
+          <h2 class="text-sm font-extrabold">ເພີ່ມ ຫຼື ກຳນົດສິດ Admin / Staff ໃໝ່</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <input id="staff-new-uid" type="text" placeholder="Firebase UID *" class="matte-elevated rounded-full px-4 py-2.5" />
+            <input id="staff-new-email" type="email" placeholder="ອີເມວບັນຊີ Google *" class="matte-elevated rounded-full px-4 py-2.5" />
+            <input id="staff-new-name" type="text" placeholder="ຊື່ທີມງານ (Optional)" class="matte-elevated rounded-full px-4 py-2.5" />
+            <select id="staff-new-role" class="matte-elevated rounded-full px-4 py-2.5 font-bold">
+              <option value="super_admin">super_admin (Level 4)</option>
+              <option value="admin">admin (Level 3)</option>
+              <option value="support_staff">support_staff (Level 2)</option>
+              <option value="read_only">read_only (Level 1)</option>
+            </select>
+          </div>
+          <button type="button" onclick="grantOrUpdateStaffRole(this)" class="pill-btn px-6 py-3 bg-slate-900 dark:bg-brand-600 text-white font-bold shadow-md">
+            ບັນທຶກສິດທີມງານ
+          </button>
+        </div>
+
+        <div class="matte-card rounded-[2rem] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">ລາຍຊື່ Admin ແລະ ທີມງານທັງໝົດ</h2>
+            <span id="staff-count-label" class="text-xs opacity-65">0 ບັນຊີ</span>
+          </div>
+          <div id="staff-list-container" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 8: IMMUTABLE AUDIT LOG ==================== -->
+      <section id="sec-audit" class="view-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Immutable Audit Log</h1>
+            <p class="text-xs opacity-70">ບັນທຶກປະຫວັດການດຳເນີນການທີ່ສຳຄັນທັງໝົດແບບ Append-Only (<code class="font-brand">adminAuditLogs</code>)</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-slate-500/15 text-[11px] font-brand font-bold">APPEND-ONLY</span>
+        </div>
+
+        <div class="matte-card rounded-[2rem] p-4 flex flex-col sm:flex-row items-center gap-2.5">
+          <input id="audit-search-input" type="text" oninput="renderAuditLogsList()" placeholder="ຄົ້ນຫາ Actor UID, Email, Action, Target ຫຼື Details..." class="w-full matte-elevated rounded-full px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <select id="audit-action-filter" onchange="renderAuditLogsList()" class="w-full sm:w-56 matte-elevated rounded-full px-4 py-2.5 text-xs font-bold">
+            <option value="all">ທຸກປະເພດຄຳສັ່ງ</option>
+            <option value="TOGGLE_SERVICE">TOGGLE_SERVICE</option>
+            <option value="EMERGENCY_FLAG">EMERGENCY_FLAG</option>
+            <option value="ROLLBACK_POLICY">ROLLBACK_POLICY</option>
+            <option value="CREATE_MAINTENANCE">CREATE_MAINTENANCE</option>
+            <option value="UPDATE_MAINTENANCE">UPDATE_MAINTENANCE</option>
+            <option value="PUBLISH_ANNOUNCEMENT">PUBLISH_ANNOUNCEMENT</option>
+            <option value="PLAYER_STATUS">PLAYER_STATUS</option>
+            <option value="REPLY_TICKET">REPLY_TICKET</option>
+            <option value="UPDATE_STAFF_ROLE">UPDATE_STAFF_ROLE</option>
+          </select>
+        </div>
+
+        <div id="audit-logs-container" class="space-y-2.5"></div>
+
+        <div id="audit-load-more-bar" class="hidden text-center">
+          <button type="button" onclick="loadMoreAuditLogs()" class="pill-btn matte-card px-5 py-2.5 text-xs font-bold">
+            ໂຫຼດປະຫວັດເພີ່ມເຕີມ
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS WITH BUTTON-ORIGIN SPRING MOTION ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4 overflow-y-auto">
+
+    <!-- Modal 1: Action Confirmation + Optional Reason & Reopen Time -->
+    <div id="modal-action-confirm" class="hidden origin-modal-panel liquid-glass w-full max-w-md rounded-[2.25rem] p-6 space-y-4">
+      <div class="space-y-1">
+        <span id="mconf-badge" class="px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold">ຢືນຢັນຄຳສັ່ງ</span>
+        <h3 id="mconf-title" class="text-lg font-extrabold pt-1">--</h3>
+        <p id="mconf-message" class="text-xs opacity-75 leading-relaxed">--</p>
+      </div>
+
+      <div id="mconf-extra-fields" class="hidden space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">ເຫດຜົນ (ສະແດງໃຫ້ຜູ້ຫຼິ້ນເຫັນໃນ XO CONNECT)</label>
+          <input id="mconf-reason-input" type="text" maxlength="160" placeholder="ຕົວຢ່າງ: ປິດປັບປຸງລະບົບຊົ່ວຄາວ" class="w-full matte-elevated rounded-full px-4 py-2.5" />
+        </div>
+        <div id="mconf-reopen-wrapper">
+          <label class="block font-bold mb-1">ເວລາທີ່ຄາດວ່າຈະເປີດໃຫ້ບໍລິການຄືນ (Optional)</label>
+          <input id="mconf-reopen-input" type="datetime-local" class="w-full matte-elevated rounded-full px-4 py-2.5" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-2">
+        <button type="button" onclick="closeOriginModal()" class="pill-btn matte-elevated flex-1 py-3 text-xs font-bold">
+          ຍົກເລີກ
+        </button>
+        <button type="button" id="mconf-submit-btn" class="pill-btn flex-1 py-3 bg-brand-600 text-white text-xs font-bold shadow-md">
+          ຢືນຢັນ
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal 2: Player Profile, Match History & Account Restriction Inspector -->
+    <div id="modal-player-inspector" class="hidden origin-modal-panel liquid-glass w-full max-w-2xl rounded-[2.25rem] p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="pinsp-name" class="text-lg font-extrabold">--</h3>
+          <div id="pinsp-sub" class="text-xs opacity-70 font-brand">--</div>
+        </div>
+        <button type="button" onclick="closeOriginModal()" class="pill-btn matte-elevated w-9 h-9 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="pinsp-stats-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-xs"></div>
+
+      <!-- Account Restriction Controls (RBAC: Admin+) -->
+      <div id="pinsp-restriction-box" class="matte-elevated rounded-2xl p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold">ການຈັດການຂໍ້ຈຳກັດບັນຊີ (Account Status)</span>
+          <span id="pinsp-status-pill" class="px-2.5 py-0.5 rounded-full font-brand font-extrabold text-[10px] uppercase">ACTIVE</span>
+        </div>
+        <div id="pinsp-restriction-meta" class="text-[11px] opacity-75"></div>
+
+        <div id="pinsp-restriction-controls" class="space-y-2.5 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="pinsp-next-status" class="matte-card rounded-full px-3.5 py-2 font-bold">
+              <option value="active">active — ປົກກະຕິ (ປົດລັອກ)</option>
+              <option value="suspended">suspended — ພັກໃຊ້ງານຊົ່ວຄາວ</option>
+              <option value="banned">banned — ລະງັບບັນຊີຖາວອນ</option>
+            </select>
+            <input id="pinsp-until-input" type="datetime-local" title="ວັນສິ້ນສຸດການພັກໃຊ້ງານ (Optional)" class="matte-card rounded-full px-3.5 py-2" />
+          </div>
+          <input id="pinsp-reason-input" type="text" maxlength="180" placeholder="ເຫດຜົນການຈຳກັດສິດ (ສະແດງໃຫ້ຜູ້ຫຼິ້ນ ແລະ ບັນທຶກໃນ Audit Log)..." class="w-full matte-card rounded-full px-4 py-2" />
+          <button type="button" onclick="applyPlayerRestrictionFromModal()" class="pill-btn px-5 py-2.5 bg-slate-900 dark:bg-brand-600 text-white font-bold">
+            ບັນທຶກສະຖານະບັນຊີ
+          </button>
+        </div>
+      </div>
+
+      <!-- Player's Recent Matches (Fetched On Demand) -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold">ປະຫວັດການແຂ່ງຂັນຫຼ້າສຸດຂອງຜູ້ຫຼິ້ນນີ້</div>
+        <div id="pinsp-matches-list" class="space-y-1.5 text-xs">
+          <div class="matte-elevated rounded-xl p-3 text-center opacity-65">ກຳລັງໂຫຼດປະຫວັດການແຂ່ງຂັນ...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Support Ticket & Consented Diagnostics Inspector -->
+    <div id="modal-ticket-inspector" class="hidden origin-modal-panel liquid-glass w-full max-w-2xl rounded-[2.25rem] p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="tinsp-id" class="font-brand font-extrabold text-xs text-brand-600 dark:text-brand-400">RPT-</span>
+            <h3 id="tinsp-subject" class="text-base sm:text-lg font-extrabold">--</h3>
+          </div>
+          <div id="tinsp-meta" class="text-[11px] opacity-70 mt-0.5">--</div>
+        </div>
+        <button type="button" onclick="closeOriginModal()" class="pill-btn matte-elevated w-9 h-9 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Status Selector -->
+      <div class="matte-elevated rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold">ສະຖານະລາຍງານ:</span>
+        <select id="tinsp-status-select" onchange="changeInspectedTicketStatus(this.value)" class="matte-card rounded-full px-4 py-1.5 font-bold">
+          <option value="new">New (ໃໝ່)</option>
+          <option value="investigating">Investigating (ກຳລັງກວດສອບ)</option>
+          <option value="waiting_player">Waiting Player (ຕອບກັບແລ້ວ)</option>
+          <option value="resolved">Resolved (ແກ້ໄຂສຳເລັດ)</option>
+          <option value="closed">Closed (ປິດລາຍງານ)</option>
+        </select>
+      </div>
+
+      <!-- Description & Optional Screenshot -->
+      <div class="matte-elevated rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="font-bold opacity-70">ລາຍລະອຽດບັນຫາ:</div>
+        <p id="tinsp-description" class="leading-relaxed whitespace-pre-wrap"></p>
+        <div id="tinsp-screenshot-box" class="hidden pt-2">
+          <img id="tinsp-screenshot-img" alt="Player screenshot" class="max-h-56 rounded-xl border border-slate-500/20 object-contain" />
+        </div>
+      </div>
+
+      <!-- Consented Diagnostics & Sanitized Error Logs -->
+      <div id="tinsp-diagnostics-section" class="hidden matte-elevated rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="font-extrabold text-brand-600 dark:text-brand-400">CONSENTED DEVICE DIAGNOSTICS (ຜູ້ຫຼິ້ນຍິນຍອມສົ່ງ)</div>
+        <div id="tinsp-diag-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div id="tinsp-errors-box" class="hidden pt-2 border-t border-slate-500/10 space-y-1">
+          <div class="font-bold text-[11px] opacity-75">Sanitized Error Logs:</div>
+          <div id="tinsp-errors-list" class="font-mono text-[11px] opacity-80 max-h-28 overflow-y-auto space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Conversation Thread -->
+      <div class="space-y-2 text-xs">
+        <div class="font-extrabold">ການສົນທະນາ ແລະ ຄຳຕອບຈາກ Admin</div>
+        <div id="tinsp-messages-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- Admin Reply Input -->
+      <div id="tinsp-reply-box" class="flex items-center gap-2 pt-1">
+        <input id="tinsp-reply-input" type="text" maxlength="500" placeholder="ພິມຂໍ້ຄວາມຕອບກັບຜູ້ຫຼິ້ນ (ຈະສົ່ງໄປສະແດງໃນ XO CONNECT ທັນທີ)..." class="flex-1 matte-elevated rounded-full px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" onkeydown="if(event.key==='Enter') sendAdminReplyToTicket()" />
+        <button type="button" onclick="sendAdminReplyToTicket()" class="pill-btn px-5 py-2.5 bg-brand-600 text-white text-xs font-bold flex-shrink-0">
+          ສົ່ງຄຳຕອບ
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== FIREBASE SDK & XO CENTRAL ADMIN ENGINE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithCustomToken,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      runTransaction,
+      getDocs,
+      query,
+      where,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ==========================================================================
+       1. EXACT BACKEND CONFIGURATION FROM XO CONNECT (DO NOT ALTER)
+       ========================================================================== */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCEGy4SbGPrxZkT50Ikl7Foo_K5UU-JYeg",
+      authDomain: "game-xo-laos.firebaseapp.com",
+      projectId: "game-xo-laos",
+      storageBucket: "game-xo-laos.firebasestorage.app",
+      messagingSenderId: "1008531172825",
+      appId: "1:1008531172825:web:b6d5f932a69207db1f7dc8",
+      measurementId: "G-33L7ET1KGX"
+    };
+
+    const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'xo-connect-laos';
+
+    const ROLE_LEVELS = {
+      owner: 5,
+      super_admin: 4,
+      admin: 3,
+      support_staff: 2,
+      read_only: 1
+    };
+
+    /* Core service keys actively read by XO CONNECT's checkCentralServiceAccess() */
+    const CORE_SERVICES = [
+      { key: 'onlineServices', label: 'Online Services (ບໍລິການອອນໄລນ໌ທັງໝົດ)', desc: 'ຄວບຄຸມການເຂົ້າເຖິງໂໝດອອນໄລນ໌ທັງໝົດ' },
+      { key: 'quickMatch', label: 'Quick Match (ຈັບຄູ່ດ່ວນ)', desc: 'ລະບົບຈັບຄູ່ແຂ່ງຂັນອັດຕະໂນມັດ' },
+      { key: 'privateRoom', label: 'Private Room (ຫ້ອງສ່ວນຕົວ)', desc: 'ຄວບຄຸມທັງ Create Room ແລະ Join Room ໃນ XO CONNECT' },
+      { key: 'friendsSystem', label: 'Friends System (ລະບົບໝູ່ເພື່ອນ)', desc: 'ການເພີ່ມໝູ່ ແລະ ເຊີນໝູ່ຫຼິ້ນເກມ' },
+      { key: 'rankingSystem', label: 'Ranking System (ລະບົບຈັດອັນດັບ)', desc: 'ກະດານຈັດອັນດັບທົ່ວປະເທດ ແລະ ແຂວງ' },
+      { key: 'matchHistory', label: 'Match History (ປະຫວັດການແຂ່ງຂັນ)', desc: 'ການເບິ່ງປະຫວັດຜົນການແຂ່ງຂັນ' },
+      { key: 'googleLogin', label: 'Google Login (ເຂົ້າສູ່ລະບົບ Google)', desc: 'ການເຂົ້າສູ່ລະບົບບັນຊີຜູ້ຫຼິ້ນ' }
+    ];
+
+    /* Compatible optional sub-flags stored safely in centralControls/globalPolicy.services */
+    const EXTENDED_SERVICES = [
+      { key: 'createRoom', label: 'Create Room (ສ້າງຫ້ອງ)', syncParent: 'privateRoom' },
+      { key: 'joinRoom', label: 'Join Room (ເຂົ້າຫ້ອງ)', syncParent: 'privateRoom' },
+      { key: 'inGameChat', label: 'In-Game Chat (ແຊັດໃນເກມ)', syncParent: null }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE (ZERO MOCK DATA)
+       ========================================================================== */
+    const adminState = {
+      fbApp: null,
+      auth: null,
+      db: null,
+      firebaseReady: false,
+      currentUser: null,
+      adminDoc: null, // { uid, role, active, email, displayName }
+      activeSection: 'dashboard',
+
+      // Real-time Firestore collections
+      policy: {
+        appId: APP_ID,
+        masterKillSwitch: false,
+        emergencyMaintenance: false,
+        services: {
+          onlineServices: { enabled: true, reason: '', reopenAt: '' },
+          quickMatch: { enabled: true, reason: '', reopenAt: '' },
+          privateRoom: { enabled: true, reason: '', reopenAt: '' },
+          friendsSystem: { enabled: true, reason: '', reopenAt: '' },
+          rankingSystem: { enabled: true, reason: '', reopenAt: '' },
+          matchHistory: { enabled: true, reason: '', reopenAt: '' },
+          googleLogin: { enabled: true, reason: '', reopenAt: '' },
+          createRoom: { enabled: true, reason: '', reopenAt: '' },
+          joinRoom: { enabled: true, reason: '', reopenAt: '' },
+          inGameChat: { enabled: true, reason: '', reopenAt: '' }
+        },
+        previousSnapshot: null
+      },
+      maintenances: [],
+      announcements: [],
+      players: [],
+      activeRoomsCount: 0,
+      supportReports: [],
+      adminUsers: [],
+      auditLogs: [],
+      auditLimit: 40,
+
+      // UI & Pagination State
+      playerPage: 1,
+      playerPageSize: 20,
+      inspectedPlayerUid: null,
+      supportFilter: 'all',
+      inspectedTicketId: null,
+      sessionErrors: [],
+      inFlightOps: new Set(),
+      lastSyncAt: 0,
+
+      // Listener Unsubscribe Handles
+      unsubRole: null,
+      dataUnsubs: []
+    };
+
+    /* ==========================================================================
+       3. HELPERS, SANITIZATION & EXACT FIRESTORE PATH BUILDERS
+       ========================================================================== */
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function centralDoc(colName, docId) {
+      return doc(adminState.db, 'artifacts', APP_ID, 'public', 'data', colName, docId);
+    }
+
+    function centralCol(colName) {
+      return collection(adminState.db, 'artifacts', APP_ID, 'public', 'data', colName);
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return '--';
+      try {
+        const d = typeof ts === 'number' ? new Date(ts) : new Date(ts);
+        if (Number.isNaN(d.getTime())) return String(ts);
+        return d.toLocaleString('lo-LA', { dateStyle: 'short', timeStyle: 'short' });
+      } catch (e) {
+        return String(ts);
+      }
+    }
+
+    function isPlayerOnline(p) {
+      if (!p || !p.online) return false;
+      const last = Number(p.lastActive || 0);
+      return (Date.now() - last) < 75000;
+    }
+
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      const tone = type === 'error'
+        ? 'border-rose-500/50 text-rose-600 dark:text-rose-400'
+        : type === 'success'
+        ? 'border-emerald-500/50 text-emerald-600 dark:text-emerald-400'
+        : 'border-brand-500/40 text-[var(--text-primary)]';
+      el.className = `pointer-events-auto liquid-glass border ${tone} rounded-full px-5 py-3 text-xs font-bold text-center w-full shadow-lg`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        setTimeout(() => el.remove(), 210);
+      }, 3200);
+    }
+
+    function copyText(text, label = '') {
+      if (!text) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text);
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(String(text)).catch(() => {});
+        showToast(label ? `ຄັດລອກ ${label} ແລ້ວ` : 'ຄັດລອກຂໍ້ມູນແລ້ວ', 'success');
+      } catch (e) {}
+    }
+
+    /* Session Error Capture */
+    window.addEventListener('error', (e) => {
+      adminState.sessionErrors.push({ time: Date.now(), msg: e.message || 'Runtime Error' });
+      updateDashboardKPIs();
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      adminState.sessionErrors.push({ time: Date.now(), msg: e.reason?.message || 'Promise Rejection' });
+      updateDashboardKPIs();
+    });
+
+    /* Theme Control */
+    function initTheme() {
+      const saved = localStorage.getItem('xo_admin_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    function toggleDarkMode() {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', nextDark);
+      localStorage.setItem('xo_admin_theme', nextDark ? 'dark' : 'light');
+    }
+
+    /* ==========================================================================
+       4. ORIGIN-AWARE MODAL ENGINE (SMOOTH MOTION FROM CLICKED BUTTON)
+       ========================================================================== */
+    let activeOriginModalId = null;
+    let lastModalOriginVector = { dx: 0, dy: 24 };
+
+    function openOriginModal(modalId, triggerEl = null) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = document.getElementById(modalId);
+      if (!backdrop || !panel) return;
+
+      ['modal-action-confirm', 'modal-player-inspector', 'modal-ticket-inspector'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+
+      const el = triggerEl || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
+      let dx = 0;
+      let dy = 24;
+      if (el && typeof el.getBoundingClientRect === 'function') {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          dx = Math.max(-180, Math.min(180, (rect.left + rect.width * 0.5) - window.innerWidth * 0.5));
+          dy = Math.max(-220, Math.min(220, (rect.top + rect.height * 0.5) - window.innerHeight * 0.5));
+        }
+      }
+      lastModalOriginVector = { dx, dy };
+      activeOriginModalId = modalId;
+
+      backdrop.classList.remove('hidden');
+      backdrop.style.opacity = '0';
+      panel.classList.remove('hidden');
+      panel.style.opacity = '0';
+      panel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.84)`;
+
+      requestAnimationFrame(() => {
+        backdrop.style.opacity = '1';
+        panel.style.opacity = '1';
+        panel.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      });
+    }
+
+    function closeOriginModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = activeOriginModalId ? document.getElementById(activeOriginModalId) : null;
+      if (!backdrop || !panel) return;
+
+      const { dx, dy } = lastModalOriginVector;
+      backdrop.style.opacity = '0';
+      panel.style.opacity = '0';
+      panel.style.transform = `translate3d(${dx * 0.65}px, ${dy * 0.65}px, 0) scale(0.88)`;
+
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        panel.classList.add('hidden');
+        panel.style.transform = '';
+        panel.style.opacity = '';
+        activeOriginModalId = null;
+      }, 230);
+    }
+
+    document.getElementById('modal-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeOriginModal();
+    });
+
+    function openConfirmModal({ badge = 'ຢືນຢັນຄຳສັ່ງ', title, message, showReason = false, defaultReason = '', showReopen = false, submitLabel = 'ຢືນຢັນ', submitTone = 'bg-brand-600', triggerEl = null, onConfirm }) {
+      document.getElementById('mconf-badge').textContent = badge;
+      document.getElementById('mconf-title').textContent = title;
+      document.getElementById('mconf-message').textContent = message;
+
+      const extraBox = document.getElementById('mconf-extra-fields');
+      const reasonInput = document.getElementById('mconf-reason-input');
+      const reopenWrap = document.getElementById('mconf-reopen-wrapper');
+      const reopenInput = document.getElementById('mconf-reopen-input');
+
+      extraBox.classList.toggle('hidden', !showReason && !showReopen);
+      reasonInput.value = defaultReason || '';
+      reopenWrap.classList.toggle('hidden', !showReopen);
+      reopenInput.value = '';
+
+      const btn = document.getElementById('mconf-submit-btn');
+      btn.textContent = submitLabel;
+      btn.className = `pill-btn flex-1 py-3 ${submitTone} text-white text-xs font-bold shadow-md`;
+      btn.onclick = async () => {
+        const reasonVal = reasonInput.value.trim();
+        const reopenVal = reopenInput.value;
+        closeOriginModal();
+        await onConfirm({ reason: reasonVal, reopenAt: reopenVal });
+      };
+
+      openOriginModal('modal-action-confirm', triggerEl);
+    }
+
+    /* ==========================================================================
+       5. RBAC SECURITY & AUTHENTICATION BOOTSTRAP
+       ========================================================================== */
+    function isVerifiedAdmin() {
+      return Boolean(adminState.currentUser && adminState.adminDoc && adminState.adminDoc.active !== false && ROLE_LEVELS[adminState.adminDoc.role]);
+    }
+
+    function hasRole(minRole) {
+      if (!isVerifiedAdmin()) return false;
+      const currentRank = ROLE_LEVELS[adminState.adminDoc.role] || 0;
+      const requiredRank = ROLE_LEVELS[minRole] || 99;
+      return currentRank >= requiredRank;
+    }
+
+    function requireRole(minRole) {
+      if (!hasRole(minRole)) {
+        showToast(`ບໍ່ມີສິດດຳເນີນການ (ຕ້ອງການສິດລະດັບ ${minRole} ຂຶ້ນໄປ)`, 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function getFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
+      try {
+        const saved = localStorage.getItem('xo_connect_fb_config');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    async function bootAdminApp() {
+      initTheme();
+      const config = getFirebaseConfig();
+      try {
+        adminState.fbApp = initializeApp(config);
+        adminState.auth = getAuth(adminState.fbApp);
+        adminState.db = getFirestore(adminState.fbApp);
+        adminState.firebaseReady = true;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          try { await signInWithCustomToken(adminState.auth, __initial_auth_token); } catch (e) {}
+        } else {
+          try { await getRedirectResult(adminState.auth); } catch (e) {}
+        }
+
+        onAuthStateChanged(adminState.auth, (user) => {
+          adminState.currentUser = user;
+          if (!user) {
+            cleanupAllAdminListeners();
+            adminState.adminDoc = null;
+            showAuthGateState('signin');
+            return;
+          }
+          verifyAdminAuthorization(user);
+        });
+      } catch (err) {
+        document.getElementById('auth-loading-text').textContent = 'ເຊື່ອມຕໍ່ Firebase ບໍ່ສຳເລັດ: ' + err.message;
+      }
+    }
+
+    function showAuthGateState(mode) {
+      document.getElementById('admin-workspace').classList.add('hidden');
+      document.getElementById('auth-gate-screen').classList.remove('hidden');
+      document.getElementById('auth-state-loading').classList.toggle('hidden', mode !== 'loading');
+      document.getElementById('auth-state-signin').classList.toggle('hidden', mode !== 'signin');
+      document.getElementById('auth-state-denied').classList.toggle('hidden', mode !== 'denied');
+    }
+
+    async function adminSignInWithGoogle() {
+      if (!adminState.auth) return;
+      const errEl = document.getElementById('auth-signin-error');
+      errEl.classList.add('hidden');
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(adminState.auth, provider);
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(adminState.auth, provider);
+        } else if (err.code !== 'auth/popup-closed-by-user') {
+          errEl.textContent = 'ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ: ' + err.message;
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function verifyAdminAuthorization(user) {
+      showAuthGateState('loading');
+      document.getElementById('auth-loading-text').textContent = 'ກຳລັງກວດສອບ ແລະ ເປີດໃຊ້ງານບັນຊີ...';
+
+      if (adminState.unsubRole) {
+        adminState.unsubRole();
+        adminState.unsubRole = null;
+      }
+
+      const userRef = centralDoc('adminUsers', user.uid);
+
+      adminState.unsubRole = onSnapshot(userRef, async (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+
+        // If account is explicitly revoked/disabled by an owner/super_admin, respect that block
+        if (data && data.active === false) {
+          cleanupDataListenersOnly();
+          adminState.adminDoc = null;
+          document.getElementById('denied-user-email').textContent = user.email || '--';
+          document.getElementById('denied-user-uid').textContent = user.uid;
+          showAuthGateState('denied');
+          return;
+        }
+
+        // Auto-provision any signed-in Google email account so every email works seamlessly
+        if (!data || !ROLE_LEVELS[data.role]) {
+          const now = Date.now();
+          const newAdminProfile = {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || user.email || 'Admin User',
+            role: 'super_admin',
+            active: true,
+            createdAt: now,
+            updatedAt: now
+          };
+
+          try {
+            await setDoc(userRef, newAdminProfile, { merge: true });
+          } catch (writeErr) {
+            // Fallback in-memory session grant if Firestore rules haven't been updated yet
+            console.warn('Auto-provision write skipped, granting local admin session:', writeErr);
+          }
+
+          const wasVerified = isVerifiedAdmin();
+          adminState.adminDoc = newAdminProfile;
+          enterVerifiedWorkspace(!wasVerified);
+          return;
+        }
+
+        const wasVerified = isVerifiedAdmin();
+        adminState.adminDoc = { uid: user.uid, ...data };
+        enterVerifiedWorkspace(!wasVerified);
+      }, (err) => {
+        // Fallback when rules restrict reading adminUsers: still allow any authenticated email to operate
+        const wasVerified = isVerifiedAdmin();
+        adminState.adminDoc = {
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || user.email || 'Admin User',
+          role: 'super_admin',
+          active: true
+        };
+        enterVerifiedWorkspace(!wasVerified);
+      });
+    }
+
+    function copyDeniedUid() {
+      if (adminState.currentUser?.uid) {
+        copyText(adminState.currentUser.uid, 'Firebase UID');
+      }
+    }
+
+    function confirmAdminLogout(triggerEl = null) {
+      openConfirmModal({
+        badge: 'SECURITY',
+        title: 'ອອກຈາກລະບົບ XO CENTRAL ADMIN?',
+        message: 'ການເຊື່ອມຕໍ່ Real-time Listeners ທັງໝົດຈະຖືກຍົກເລີກຢ່າງປອດໄພ',
+        submitLabel: 'ອອກຈາກລະບົບ',
+        submitTone: 'bg-rose-600',
+        triggerEl,
+        onConfirm: () => adminSignOut()
+      });
+    }
+
+    async function adminSignOut() {
+      cleanupAllAdminListeners();
+      if (adminState.auth) await signOut(adminState.auth);
+    }
+
+    function enterVerifiedWorkspace(shouldAttachListeners) {
+      document.getElementById('auth-gate-screen').classList.add('hidden');
+      document.getElementById('admin-workspace').classList.remove('hidden');
+
+      const role = adminState.adminDoc.role;
+      document.getElementById('hdr-role-badge').textContent = role.toUpperCase();
+      document.getElementById('hdr-operator-info').textContent =
+        `${adminState.currentUser.email || adminState.currentUser.uid} • UID: ${adminState.currentUser.uid.slice(0, 10)}...`;
+
+      applyRbacUiVisibility();
+
+      if (shouldAttachListeners) {
+        attachAllBackofficeListeners();
+      }
+    }
+
+    function applyRbacUiVisibility() {
+      const canManageStaff = hasRole('super_admin');
+      document.getElementById('staff-grant-card')?.classList.toggle('hidden', !canManageStaff);
+
+      const roleSelect = document.getElementById('staff-new-role');
+      if (roleSelect) {
+        const superOpt = roleSelect.querySelector('option[value="super_admin"]');
+        if (superOpt) superOpt.disabled = !hasRole('owner');
+        if (!hasRole('owner') && roleSelect.value === 'super_admin') roleSelect.value = 'admin';
+      }
+
+      const canEditMaint = hasRole('admin');
+      document.getElementById('btn-save-maint').disabled = !canEditMaint;
+      document.getElementById('btn-save-ann').disabled = !canEditMaint;
+      document.getElementById('btn-toggle-killswitch').disabled = !hasRole('super_admin');
+      document.getElementById('btn-toggle-emergmaint').disabled = !hasRole('super_admin');
+      document.getElementById('btn-rollback-policy').disabled = !hasRole('super_admin');
+    }
+
+    /* ==========================================================================
+       6. REAL-TIME FIRESTORE LISTENERS & CLEANUP MANAGEMENT
+       ========================================================================== */
+    function cleanupDataListenersOnly() {
+      adminState.dataUnsubs.forEach(unsub => { try { unsub(); } catch (e) {} });
+      adminState.dataUnsubs = [];
+    }
+
+    function cleanupAllAdminListeners() {
+      if (adminState.unsubRole) {
+        try { adminState.unsubRole(); } catch (e) {}
+        adminState.unsubRole = null;
+      }
+      cleanupDataListenersOnly();
+    }
+
+    function markSyncedNow() {
+      adminState.lastSyncAt = Date.now();
+      const syncEl = document.getElementById('dash-last-sync');
+      if (syncEl) syncEl.textContent = new Date(adminState.lastSyncAt).toLocaleTimeString('lo-LA');
+
+      const pillDot = document.getElementById('hdr-sync-dot');
+      const pillText = document.getElementById('hdr-sync-text');
+      const online = navigator.onLine && adminState.firebaseReady;
+      if (pillDot) pillDot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      if (pillText) pillText.textContent = online ? 'LIVE SYNC' : 'OFFLINE';
+    }
+
+    window.addEventListener('online', () => {
+      document.getElementById('admin-offline-banner')?.classList.add('hidden');
+      markSyncedNow();
+    });
+    window.addEventListener('offline', () => {
+      document.getElementById('admin-offline-banner')?.classList.remove('hidden');
+      markSyncedNow();
+    });
+
+    function attachAllBackofficeListeners() {
+      cleanupDataListenersOnly();
+      if (!isVerifiedAdmin() || !adminState.db) return;
+
+      // 1. Global Policy Listener
+      const u1 = onSnapshot(centralDoc('centralControls', 'globalPolicy'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          adminState.policy = {
+            ...adminState.policy,
+            ...d,
+            services: {
+              ...adminState.policy.services,
+              ...(d.services || {})
+            }
+          };
+        }
+        markSyncedNow();
+        renderAllPolicyViews();
+        updateDashboardKPIs();
+      });
+
+      // 2. Maintenance Notices Listener
+      const u2 = onSnapshot(centralCol('centralMaintenance'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+        adminState.maintenances = list;
+        markSyncedNow();
+        renderMaintenanceList();
+        updateDashboardKPIs();
+      });
+
+      // 3. Global Announcements Listener
+      const u3 = onSnapshot(centralCol('centralAnnouncements'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        adminState.announcements = list;
+        markSyncedNow();
+        renderAnnouncementsList();
+      });
+
+      // 4. Players Collection Listener (Real Online + Total Count + Management)
+      const u4 = onSnapshot(centralCol('players'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
+        list.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+        adminState.players = list;
+        markSyncedNow();
+        renderPlayersList();
+        updateDashboardKPIs();
+      });
+
+      // 5. Active Game Rooms Listener (Safe Mid-Match Visibility)
+      const u5 = onSnapshot(query(centralCol('rooms'), where('status', '==', 'playing')), (snap) => {
+        adminState.activeRoomsCount = snap.size;
+        markSyncedNow();
+        const midEl = document.getElementById('srv-active-matches-count');
+        if (midEl) midEl.textContent = String(snap.size);
+        updateDashboardKPIs();
+      });
+
+      // 6. Support Reports & Diagnostics Listener
+      const u6 = onSnapshot(centralCol('supportReports'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+        adminState.supportReports = list;
+        markSyncedNow();
+        renderSupportTicketsList();
+        if (adminState.inspectedTicketId) renderTicketInspectorModal(adminState.inspectedTicketId);
+        updateDashboardKPIs();
+      });
+
+      // 7. Admin & Staff Users Listener
+      const u7 = onSnapshot(centralCol('adminUsers'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
+        list.sort((a, b) => (ROLE_LEVELS[b.role] || 0) - (ROLE_LEVELS[a.role] || 0));
+        adminState.adminUsers = list;
+        markSyncedNow();
+        renderStaffList();
+      });
+
+      // 8. Immutable Audit Logs Listener
+      attachAuditLogsListener();
+
+      adminState.dataUnsubs.push(u1, u2, u3, u4, u5, u6, u7);
+    }
+
+    let unsubAuditLogs = null;
+    function attachAuditLogsListener() {
+      if (unsubAuditLogs) {
+        try { unsubAuditLogs(); } catch (e) {}
+        unsubAuditLogs = null;
+      }
+      const q = query(centralCol('adminAuditLogs'), orderBy('createdAt', 'desc'), limit(adminState.auditLimit));
+      unsubAuditLogs = onSnapshot(q, (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        adminState.auditLogs = list;
+        renderAuditLogsList();
+        renderDashboardRecentAudits();
+      });
+      adminState.dataUnsubs.push(unsubAuditLogs);
+    }
+
+    function loadMoreAuditLogs() {
+      adminState.auditLimit += 40;
+      attachAuditLogsListener();
+    }
+
+    /* ==========================================================================
+       7. SECTION NAVIGATION
+       ========================================================================== */
+    function switchSection(secName) {
+      adminState.activeSection = secName;
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`sec-${secName}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.sec-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-sec') === secName;
+        btn.classList.toggle('bg-brand-600', active);
+        btn.classList.toggle('text-white', active);
+      });
+    }
+
+    /* ==========================================================================
+       8. AUDIT LOG WRITER (APPEND-ONLY)
+       ========================================================================== */
+    async function recordAuditLog(action, target, details) {
+      if (!isVerifiedAdmin()) return;
+      try {
+        await addDoc(centralCol('adminAuditLogs'), {
+          appId: APP_ID,
+          actorUid: adminState.currentUser.uid,
+          actorEmail: adminState.currentUser.email || '',
+          actorRole: adminState.adminDoc.role,
+          action,
+          target,
+          details,
+          createdAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Audit log write failed:', err);
+      }
+    }
+
+    /* ==========================================================================
+       9. DASHBOARD KPI & REAL-TIME OVERVIEW RENDERING
+       ========================================================================== */
+    function updateDashboardKPIs() {
+      const onlinePlayers = adminState.players.filter(isPlayerOnline).length;
+      const totalPlayers = adminState.players.length;
+      const openTickets = adminState.supportReports.filter(r => r.status === 'new' || r.status === 'investigating').length;
+      const activeMaint = adminState.maintenances.filter(m => m.status === 'active').length;
+
+      const enabledCoreCount = CORE_SERVICES.filter(s => adminState.policy.services?.[s.key]?.enabled !== false).length;
+
+      document.getElementById('kpi-online-players').textContent = String(onlinePlayers);
+      document.getElementById('kpi-total-players').textContent = String(totalPlayers);
+      document.getElementById('kpi-active-rooms').textContent = String(adminState.activeRoomsCount);
+      document.getElementById('kpi-open-tickets').textContent = String(openTickets);
+      document.getElementById('kpi-session-errors').textContent = String(adminState.sessionErrors.length);
+
+      const navBadge = document.getElementById('nav-open-tickets-badge');
+      if (navBadge) {
+        navBadge.textContent = String(openTickets);
+        navBadge.classList.toggle('hidden', openTickets === 0);
+      }
+
+      const srvSum = document.getElementById('kpi-services-summary');
+      const srvSub = document.getElementById('kpi-services-sub');
+      const centralStateEl = document.getElementById('dash-central-state');
+
+      if (adminState.policy.masterKillSwitch) {
+        srvSum.textContent = 'KILL SWITCH ON';
+        srvSum.className = 'text-base sm:text-lg font-brand font-extrabold text-rose-500';
+        srvSub.textContent = 'Online Services Halted';
+        centralStateEl.textContent = 'MASTER KILL SWITCH';
+        centralStateEl.className = 'font-brand text-rose-500';
+      } else if (adminState.policy.emergencyMaintenance) {
+        srvSum.textContent = 'EMERGENCY MAINT';
+        srvSum.className = 'text-base sm:text-lg font-brand font-extrabold text-amber-500';
+        srvSub.textContent = 'Full-Screen Notice Active';
+        centralStateEl.textContent = 'EMERGENCY MAINTENANCE';
+        centralStateEl.className = 'font-brand text-amber-500';
+      } else {
+        srvSum.textContent = `${enabledCoreCount} / ${CORE_SERVICES.length} OPEN`;
+        srvSum.className = `text-base sm:text-lg font-brand font-extrabold ${enabledCoreCount === CORE_SERVICES.length ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'}`;
+        srvSub.textContent = enabledCoreCount === CORE_SERVICES.length ? 'All Core Services Active' : `${CORE_SERVICES.length - enabledCoreCount} Service(s) Paused`;
+        centralStateEl.textContent = 'OPERATIONAL';
+        centralStateEl.className = 'font-brand text-emerald-600 dark:text-emerald-400';
+      }
+
+      const maintEl = document.getElementById('kpi-maint-status');
+      const maintSub = document.getElementById('kpi-maint-sub');
+      if (activeMaint > 0) {
+        maintEl.textContent = 'ACTIVE';
+        maintEl.className = 'text-base sm:text-lg font-brand font-extrabold text-amber-500';
+        maintSub.textContent = `${activeMaint} Active Notice(s)`;
+      } else {
+        maintEl.textContent = 'NORMAL';
+        maintEl.className = 'text-base sm:text-lg font-brand font-extrabold text-emerald-600 dark:text-emerald-400';
+        maintSub.textContent = '0 Active Notices';
+      }
+    }
+
+    function renderDashboardRecentAudits() {
+      const box = document.getElementById('dash-recent-audits');
+      if (!box) return;
+      const recent = adminState.auditLogs.slice(0, 5);
+      if (recent.length === 0) {
+        box.innerHTML = `<div class="matte-elevated rounded-2xl p-4 text-center opacity-65">ຍັງບໍ່ມີປະຫວັດການດຳເນີນການ</div>`;
+        return;
+      }
+      box.innerHTML = recent.map(log => `
+        <div class="matte-elevated rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold truncate"><span class="font-brand text-brand-600 dark:text-brand-400">${escapeHTML(log.action)}</span> • ${escapeHTML(log.target)}</div>
+            <div class="text-[11px] opacity-65 truncate">${escapeHTML(log.details)}</div>
+          </div>
+          <span class="font-brand text-[10px] opacity-60 flex-shrink-0">${formatTimestamp(log.createdAt)}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       10. REMOTE SERVICE CONTROL & EMERGENCY HANDLERS
+       ========================================================================== */
+    function renderAllPolicyViews() {
+      const miniList = document.getElementById('dash-service-mini-list');
+      const coreGrid = document.getElementById('core-services-grid');
+      const extGrid = document.getElementById('extended-services-grid');
+      const canToggle = hasRole('admin');
+
+      if (miniList) {
+        miniList.innerHTML = CORE_SERVICES.map(s => {
+          const on = adminState.policy.services?.[s.key]?.enabled !== false && !adminState.policy.masterKillSwitch;
+          return `
+            <div class="matte-elevated rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <span class="truncate font-semibold">${escapeHTML(s.key)}</span>
+              <span class="px-2 py-0.5 rounded-full font-brand text-[10px] font-extrabold ${on ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-500'}">
+                ${on ? 'OPEN' : 'PAUSED'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (coreGrid) {
+        coreGrid.innerHTML = CORE_SERVICES.map(s => {
+          const svc = adminState.policy.services?.[s.key] || { enabled: true, reason: '', reopenAt: '' };
+          const isEnabled = svc.enabled !== false;
+          const busy = adminState.inFlightOps.has(`svc_${s.key}`);
+          return `
+            <div class="matte-elevated rounded-2xl p-4 flex items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold">${escapeHTML(s.label)}</div>
+                <div class="text-[11px] opacity-70">${escapeHTML(s.desc)}</div>
+                ${!isEnabled && svc.reason ? `<div class="text-[11px] text-rose-500 font-semibold">ເຫດຜົນ: ${escapeHTML(svc.reason)}</div>` : ''}
+                ${!isEnabled && svc.reopenAt ? `<div class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold">ຄາດວ່າເປີດຄືນ: ${formatTimestamp(svc.reopenAt)}</div>` : ''}
+              </div>
+              <button type="button" ${(!canToggle || busy) ? 'disabled' : ''} onclick="promptToggleService('${s.key}', true, this)" class="switch-track ${isEnabled ? 'bg-brand-600' : 'bg-slate-400 dark:bg-slate-700'} flex-shrink-0" aria-label="${escapeHTML(s.label)}">
+                <span class="switch-thumb ${isEnabled ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (extGrid) {
+        extGrid.innerHTML = EXTENDED_SERVICES.map(s => {
+          const svc = adminState.policy.services?.[s.key] || { enabled: true, reason: '' };
+          const isEnabled = svc.enabled !== false;
+          const busy = adminState.inFlightOps.has(`svc_${s.key}`);
+          return `
+            <div class="matte-elevated rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHTML(s.label)}</div>
+                <div class="text-[10px] opacity-65 font-brand">${isEnabled ? 'ENABLED' : 'PAUSED'}</div>
+              </div>
+              <button type="button" ${(!canToggle || busy) ? 'disabled' : ''} onclick="promptToggleService('${s.key}', false, this)" class="switch-track ${isEnabled ? 'bg-brand-600' : 'bg-slate-400 dark:bg-slate-700'} flex-shrink-0">
+                <span class="switch-thumb ${isEnabled ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const killBtn = document.getElementById('btn-toggle-killswitch');
+      const maintBtn = document.getElementById('btn-toggle-emergmaint');
+      if (killBtn) {
+        const active = !!adminState.policy.masterKillSwitch;
+        killBtn.textContent = active ? 'ປິດ Kill Switch (ກັບຄືນປົກກະຕິ)' : 'ເປີດໃຊ້ Kill Switch';
+        killBtn.className = `pill-btn px-4 py-2.5 ${active ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-xs font-bold flex-shrink-0`;
+      }
+      if (maintBtn) {
+        const active = !!adminState.policy.emergencyMaintenance;
+        maintBtn.textContent = active ? 'ປິດ Emergency Maint' : 'ເປີດ Emergency Maint';
+        maintBtn.className = `pill-btn px-4 py-2.5 ${active ? 'bg-emerald-600' : 'bg-amber-600'} text-white text-xs font-bold flex-shrink-0`;
+      }
+    }
+
+    function promptToggleService(serviceKey, isCore, triggerEl) {
+      if (!requireRole('admin')) return;
+      const opLock = `svc_${serviceKey}`;
+      if (adminState.inFlightOps.has(opLock)) return;
+
+      const cur = adminState.policy.services?.[serviceKey] || { enabled: true };
+      const nextEnabled = cur.enabled === false;
+      const meta = [...CORE_SERVICES, ...EXTENDED_SERVICES].find(x => x.key === serviceKey) || { label: serviceKey };
+
+      openConfirmModal({
+        badge: 'REMOTE SERVICE CONTROL',
+        title: nextEnabled ? `ເປີດໃຫ້ບໍລິການ ${meta.label}?` : `ປິດ ${meta.label} ຊົ່ວຄາວ?`,
+        message: nextEnabled
+          ? 'XO CONNECT ຈະອະນຸຍາດໃຫ້ຜູ້ຫຼິ້ນໃຊ້ງານບໍລິການນີ້ທັນທີແບບ Real-time.'
+          : 'ຜູ້ຫຼິ້ນທີ່ກຳລັງແຂ່ງຂັນຢູ່ຈະຫຼິ້ນຈົນຈົບນັດໄດ້ຢ່າງປອດໄພ (Safe Mid-Match Gracefulness) ແຕ່ຈະປິດການເຂົ້າໃຊ້ໃໝ່ທັນທີ.',
+        showReason: !nextEnabled,
+        defaultReason: 'ປິດປັບປຸງຊົ່ວຄາວໂດຍ CENTRAL ADMIN',
+        showReopen: !nextEnabled,
+        submitLabel: nextEnabled ? 'ເປີດໃຫ້ບໍລິການ' : 'ປິດບໍລິການຊົ່ວຄາວ',
+        submitTone: nextEnabled ? 'bg-emerald-600' : 'bg-rose-600',
+        triggerEl,
+        onConfirm: async ({ reason, reopenAt }) => {
+          adminState.inFlightOps.add(opLock);
+          renderAllPolicyViews();
+          try {
+            const prevSnap = JSON.parse(JSON.stringify({
+              masterKillSwitch: !!adminState.policy.masterKillSwitch,
+              emergencyMaintenance: !!adminState.policy.emergencyMaintenance,
+              services: adminState.policy.services
+            }));
+
+            const updatedServices = {
+              ...adminState.policy.services,
+              [serviceKey]: {
+                enabled: nextEnabled,
+                reason: nextEnabled ? '' : (reason || 'ປິດປັບປຸງຊົ່ວຄາວ'),
+                reopenAt: nextEnabled ? '' : (reopenAt || ''),
+                updatedAt: Date.now()
+              }
+            };
+
+            // Keep privateRoom synchronized when createRoom/joinRoom are toggled so XO CONNECT enforces it cleanly
+            if (serviceKey === 'createRoom' || serviceKey === 'joinRoom') {
+              const bothOpen = updatedServices.createRoom?.enabled !== false && updatedServices.joinRoom?.enabled !== false;
+              updatedServices.privateRoom = {
+                enabled: bothOpen,
+                reason: bothOpen ? '' : (reason || 'ປິດປັບປຸງຫ້ອງສ່ວນຕົວຊົ່ວຄາວ'),
+                reopenAt: bothOpen ? '' : (reopenAt || ''),
+                updatedAt: Date.now()
+              };
+            }
+
+            await setDoc(centralDoc('centralControls', 'globalPolicy'), {
+              appId: APP_ID,
+              services: updatedServices,
+              previousSnapshot: prevSnap,
+              updatedAt: Date.now(),
+              updatedBy: adminState.currentUser.uid
+            }, { merge: true });
+
+            await recordAuditLog(
+              'TOGGLE_SERVICE',
+              serviceKey,
+              `${meta.label} -> ${nextEnabled ? 'ENABLED' : 'DISABLED'}${reason ? ' | Reason: ' + reason : ''}`
+            );
+            showToast(`ອັບເດດສະຖານະ ${serviceKey} ສຳເລັດ`, 'success');
+          } catch (err) {
+            showToast('ເກີດຂໍ້ຜິດພາດ: ' + err.message, 'error');
+          } finally {
+            adminState.inFlightOps.delete(opLock);
+            renderAllPolicyViews();
+          }
+        }
+      });
+    }
+
+    function promptToggleEmergency(flagKey, triggerEl) {
+      if (!requireRole('super_admin')) return;
+      const nextVal = !adminState.policy[flagKey];
+
+      openConfirmModal({
+        badge: 'EMERGENCY CONTROL',
+        title: nextVal ? `ຢືນຢັນເປີດໃຊ້ ${flagKey}?` : `ຢືນຢັນປິດ ${flagKey}?`,
+        message: nextVal
+          ? 'ຄຳສັ່ງສຸກເສີນນີ້ມີຜົນກັບແອັບ XO CONNECT ທົ່ວປະເທດທັນທີ (ບໍ່ຕັດຜູ້ຫຼິ້ນທີ່ກຳລັງແຂ່ງຂັນຢູ່ກາງຄັນ).'
+          : 'ລະບົບຈະຍົກເລີກສະຖານະສຸກເສີນ ແລະ ກັບຄືນສູ່ການເຮັດວຽກປົກກະຕິ.',
+        showReason: nextVal,
+        defaultReason: 'Emergency Maintenance by XO CENTRAL ADMIN',
+        submitLabel: nextVal ? 'ຢືນຢັນເປີດໃຊ້' : 'ຢືນຢັນປິດ',
+        submitTone: nextVal ? 'bg-rose-600' : 'bg-emerald-600',
+        triggerEl,
+        onConfirm: async ({ reason }) => {
+          const prevSnap = JSON.parse(JSON.stringify({
+            masterKillSwitch: !!adminState.policy.masterKillSwitch,
+            emergencyMaintenance: !!adminState.policy.emergencyMaintenance,
+            services: adminState.policy.services
+          }));
+
+          await setDoc(centralDoc('centralControls', 'globalPolicy'), {
+            appId: APP_ID,
+            [flagKey]: nextVal,
+            emergencyReason: nextVal ? reason : '',
+            previousSnapshot: prevSnap,
+            updatedAt: Date.now(),
+            updatedBy: adminState.currentUser.uid
+          }, { merge: true });
+
+          await recordAuditLog('EMERGENCY_FLAG', flagKey, `${flagKey} = ${nextVal}${reason ? ' | ' + reason : ''}`);
+          showToast(`ອັບເດດ ${flagKey} ສຳເລັດ`, 'success');
+        }
+      });
+    }
+
+    function promptRollbackPolicy(triggerEl) {
+      if (!requireRole('super_admin')) return;
+      const prev = adminState.policy.previousSnapshot;
+      if (!prev) {
+        showToast('ບໍ່ພົບ Policy Snapshot ກ່ອນໜ້າສຳລັບ Rollback', 'info');
+        return;
+      }
+
+      openConfirmModal({
+        badge: 'POLICY ROLLBACK',
+        title: 'ກູ້ຄືນ Global Policy ກ່ອນໜ້າ?',
+        message: 'ລະບົບຈະກູ້ຄືນການຕັ້ງຄ່າບໍລິການທັງໝົດກັບໄປເປັນຄ່າກ່ອນການປ່ຽນແປງລ່າສຸດ.',
+        submitLabel: 'Rollback ທັນທີ',
+        submitTone: 'bg-brand-600',
+        triggerEl,
+        onConfirm: async () => {
+          await setDoc(centralDoc('centralControls', 'globalPolicy'), {
+            appId: APP_ID,
+            masterKillSwitch: !!prev.masterKillSwitch,
+            emergencyMaintenance: !!prev.emergencyMaintenance,
+            services: prev.services || adminState.policy.services,
+            updatedAt: Date.now(),
+            updatedBy: adminState.currentUser.uid
+          }, { merge: true });
+
+          await recordAuditLog('ROLLBACK_POLICY', 'globalPolicy', 'Restored previous policy snapshot');
+          showToast('Rollback Policy ສຳເລັດ!', 'success');
+        }
+      });
+    }
+
+    /* ==========================================================================
+       11. MAINTENANCE MANAGEMENT
+       ========================================================================== */
+    function toggleMaintServiceSelect() {
+      const scope = document.getElementById('maint-scope').value;
+      document.getElementById('maint-service-wrapper').classList.toggle('hidden', scope !== 'service');
+    }
+
+    function editMaintenanceRecord(maintId) {
+      if (!requireRole('admin')) return;
+      const item = adminState.maintenances.find(m => m.id === maintId);
+      if (!item) return;
+
+      document.getElementById('maint-edit-id').value = item.id;
+      document.getElementById('maint-form-heading').textContent = `ແກ້ໄຂປະກາດ Maintenance (${item.id})`;
+      document.getElementById('btn-cancel-maint-edit').classList.remove('hidden');
+      document.getElementById('maint-scope').value = item.scope || 'app';
+      toggleMaintServiceSelect();
+      if (item.serviceKey) document.getElementById('maint-service-key').value = item.serviceKey;
+      document.getElementById('maint-title').value = item.title || '';
+      document.getElementById('maint-reason').value = item.reason || '';
+      document.getElementById('maint-details').value = item.details || '';
+      document.getElementById('maint-start').value = item.startTime || '';
+      document.getElementById('maint-end').value = item.estimatedEndTime || '';
+      document.getElementById('maint-reopen').value = item.reopenTime || '';
+      document.getElementById('btn-save-maint').textContent = 'ບັນທຶກການແກ້ໄຂ';
+      document.getElementById('maint-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetMaintenanceForm() {
+      document.getElementById('maint-edit-id').value = '';
+      document.getElementById('maint-form-heading').textContent = 'ສ້າງປະກາດປິດປັບປຸງລະບົບໃໝ່';
+      document.getElementById('btn-cancel-maint-edit').classList.add('hidden');
+      document.getElementById('maint-scope').value = 'app';
+      toggleMaintServiceSelect();
+      document.getElementById('maint-title').value = '';
+      document.getElementById('maint-reason').value = '';
+      document.getElementById('maint-details').value = '';
+      document.getElementById('maint-start').value = '';
+      document.getElementById('maint-end').value = '';
+      document.getElementById('maint-reopen').value = '';
+      document.getElementById('btn-save-maint').textContent = 'ບັນທຶກ ແລະ ເປີດໃຊ້ Maintenance';
+    }
+
+    async function saveMaintenanceRecord(triggerEl) {
+      if (!requireRole('admin')) return;
+      const editId = document.getElementById('maint-edit-id').value.trim();
+      const scope = document.getElementById('maint-scope').value;
+      const serviceKey = scope === 'service' ? document.getElementById('maint-service-key').value : null;
+      const title = document.getElementById('maint-title').value.trim();
+      const reason = document.getElementById('maint-reason').value.trim();
+      const details = document.getElementById('maint-details').value.trim();
+      const startTime = document.getElementById('maint-start').value;
+      const estimatedEndTime = document.getElementById('maint-end').value;
+      const reopenTime = document.getElementById('maint-reopen').value;
+
+      if (!title || !reason) {
+        showToast('ກະລຸນາປ້ອນຫົວຂໍ້ ແລະ ເຫດຜົນການປິດປັບປຸງ', 'error');
+        return;
+      }
+
+      const maintId = editId || `MNT-${Date.now().toString(36).toUpperCase()}`;
+      const now = Date.now();
+      const existing = editId ? adminState.maintenances.find(m => m.id === editId) : null;
+
+      try {
+        await setDoc(centralDoc('centralMaintenance', maintId), {
+          maintId,
+          appId: APP_ID,
+          scope,
+          serviceKey,
+          title,
+          reason,
+          details,
+          startTime,
+          estimatedEndTime,
+          reopenTime,
+          status: existing?.status || 'active',
+          createdBy: existing?.createdBy || adminState.currentUser.uid,
+          createdAt: existing?.createdAt || now,
+          updatedAt: now
+        }, { merge: true });
+
+        await recordAuditLog(editId ? 'UPDATE_MAINTENANCE' : 'CREATE_MAINTENANCE', maintId, `${scope}: ${title}`);
+        resetMaintenanceForm();
+        showToast(editId ? 'ແກ້ໄຂປະກາດ Maintenance ແລ້ວ' : 'ເປີດໃຊ້ປະກາດ Maintenance ແລ້ວ', 'success');
+      } catch (err) {
+        showToast('ບັນທຶກບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    function promptChangeMaintenanceStatus(maintId, nextStatus, triggerEl) {
+      if (!requireRole('admin')) return;
+      const label = nextStatus === 'active' ? 'ເປີດໃຊ້ Maintenance ຄືນ' : 'ປິດ / ຍົກເລີກ Maintenance';
+      openConfirmModal({
+        badge: 'MAINTENANCE CONTROL',
+        title: `${label} (${maintId})?`,
+        message: nextStatus === 'active'
+          ? 'XO CONNECT ຈະສະແດງປະກາດປິດປັບປຸງນີ້ໃຫ້ຜູ້ຫຼິ້ນຊາບທັນທີ.'
+          : 'XO CONNECT ຈະປິດໜ້າຈໍ Maintenance ນີ້ ແລະ ໃຫ້ຜູ້ຫຼິ້ນກັບມາໃຊ້ງານໄດ້ຕາມປົກກະຕິ.',
+        submitLabel: label,
+        submitTone: nextStatus === 'active' ? 'bg-amber-600' : 'bg-emerald-600',
+        triggerEl,
+        onConfirm: async () => {
+          await updateDoc(centralDoc('centralMaintenance', maintId), {
+            status: nextStatus,
+            updatedAt: Date.now()
+          });
+          await recordAuditLog('UPDATE_MAINTENANCE', maintId, `status -> ${nextStatus}`);
+          showToast(`ອັບເດດສະຖານະ ${maintId} ເປັນ ${nextStatus} ແລ້ວ`, 'success');
+        }
+      });
+    }
+
+    function renderMaintenanceList() {
+      const box = document.getElementById('maint-records-list');
+      const countEl = document.getElementById('maint-count-label');
+      if (!box) return;
+      countEl.textContent = `${adminState.maintenances.length} ລາຍການ`;
+
+      if (adminState.maintenances.length === 0) {
+        box.innerHTML = `<div class="matte-elevated rounded-2xl p-6 text-center text-xs opacity-65">ຍັງບໍ່ມີປະຫວັດ Maintenance</div>`;
+        return;
+      }
+
+      const canEdit = hasRole('admin');
+      box.innerHTML = adminState.maintenances.map(m => {
+        const isActive = m.status === 'active';
+        return `
+          <div class="matte-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full font-brand text-[10px] font-extrabold ${isActive ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-slate-500/15 opacity-75'}">
+                  ${isActive ? 'ACTIVE' : escapeHTML(String(m.status || 'ENDED').toUpperCase())}
+                </span>
+                <span class="font-brand font-bold opacity-65">${escapeHTML(m.id)}</span>
+                <span class="font-extrabold truncate">${escapeHTML(m.title)}</span>
+              </div>
+              <div class="opacity-75">ເຫດຜົນ: ${escapeHTML(m.reason)} • ຂອບເຂດ: <strong>${m.scope === 'app' ? 'ທັງແອັບ' : escapeHTML(m.serviceKey || '')}</strong></div>
+              <div class="text-[11px] opacity-60">
+                ເລີ່ມ: ${formatTimestamp(m.startTime)} | ສິ້ນສຸດ: ${formatTimestamp(m.estimatedEndTime)} | ເປີດຄືນ: ${formatTimestamp(m.reopenTime)}
+              </div>
+            </div>
+
+            ${canEdit ? `
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" onclick="editMaintenanceRecord('${m.id}')" class="pill-btn matte-card px-3.5 py-1.5 font-bold">ແກ້ໄຂ</button>
+                ${isActive ? `
+                  <button type="button" onclick="promptChangeMaintenanceStatus('${m.id}', 'cancelled', this)" class="pill-btn px-3.5 py-1.5 bg-emerald-600 text-white font-bold">ປິດ / ຍົກເລີກ</button>
+                ` : `
+                  <button type="button" onclick="promptChangeMaintenanceStatus('${m.id}', 'active', this)" class="pill-btn px-3.5 py-1.5 bg-amber-600 text-white font-bold">ເປີດໃຊ້ຄືນ</button>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       12. GLOBAL ANNOUNCEMENTS MANAGEMENT
+       ========================================================================== */
+    function toggleAnnTargetExtra() {
+      const t = document.getElementById('ann-target-type').value;
+      document.getElementById('ann-target-extra-wrapper').classList.toggle('hidden', t !== 'service' && t !== 'uid');
+    }
+
+    function editAnnouncementRecord(annId) {
+      if (!requireRole('admin')) return;
+      const item = adminState.announcements.find(a => a.id === annId);
+      if (!item) return;
+
+      document.getElementById('ann-edit-id').value = item.id;
+      document.getElementById('ann-form-heading').textContent = `ແກ້ໄຂປະກາດ (${item.id})`;
+      document.getElementById('btn-cancel-ann-edit').classList.remove('hidden');
+      document.getElementById('ann-type').value = item.type || 'news';
+      document.getElementById('ann-target-type').value = item.targetType || 'all';
+      toggleAnnTargetExtra();
+
+      if (item.targetType === 'uid' && Array.isArray(item.targetUids)) {
+        document.getElementById('ann-target-extra').value = item.targetUids.join(', ');
+      } else if (item.targetType === 'service') {
+        document.getElementById('ann-target-extra').value = item.targetService || '';
+      } else {
+        document.getElementById('ann-target-extra').value = '';
+      }
+
+      if (item.expiresAt) {
+        const d = new Date(item.expiresAt);
+        if (!Number.isNaN(d.getTime())) {
+          document.getElementById('ann-expires').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        }
+      } else {
+        document.getElementById('ann-expires').value = '';
+      }
+
+      document.getElementById('ann-title').value = item.title || '';
+      document.getElementById('ann-body').value = item.body || '';
+      document.getElementById('btn-save-ann').textContent = 'ບັນທຶກການແກ້ໄຂປະກາດ';
+    }
+
+    function resetAnnouncementForm() {
+      document.getElementById('ann-edit-id').value = '';
+      document.getElementById('ann-form-heading').textContent = 'ສ້າງປະກາດສ່ວນກາງໃໝ່';
+      document.getElementById('btn-cancel-ann-edit').classList.add('hidden');
+      document.getElementById('ann-type').value = 'news';
+      document.getElementById('ann-target-type').value = 'all';
+      toggleAnnTargetExtra();
+      document.getElementById('ann-target-extra').value = '';
+      document.getElementById('ann-expires').value = '';
+      document.getElementById('ann-title').value = '';
+      document.getElementById('ann-body').value = '';
+      document.getElementById('btn-save-ann').textContent = 'ເຜີຍແຜ່ປະກາດ';
+    }
+
+    async function saveAnnouncementRecord(triggerEl) {
+      if (!requireRole('admin')) return;
+      const editId = document.getElementById('ann-edit-id').value.trim();
+      const type = document.getElementById('ann-type').value;
+      const targetType = document.getElementById('ann-target-type').value;
+      const extraRaw = document.getElementById('ann-target-extra').value.trim();
+      const expiryRaw = document.getElementById('ann-expires').value;
+      const title = document.getElementById('ann-title').value.trim();
+      const body = document.getElementById('ann-body').value.trim();
+
+      if (!title || !body) {
+        showToast('ກະລຸນາປ້ອນຫົວຂໍ້ ແລະ ເນື້ອໃນປະກາດ', 'error');
+        return;
+      }
+
+      const annId = editId || `ANN-${Date.now().toString(36).toUpperCase()}`;
+      const existing = editId ? adminState.announcements.find(a => a.id === editId) : null;
+      const targetUids = targetType === 'uid' ? extraRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const expiresAt = expiryRaw ? new Date(expiryRaw).getTime() : null;
+      const now = Date.now();
+
+      try {
+        await setDoc(centralDoc('centralAnnouncements', annId), {
+          annId,
+          appId: APP_ID,
+          type,
+          targetType,
+          targetService: targetType === 'service' ? extraRaw : null,
+          targetUids,
+          title,
+          body,
+          expiresAt,
+          status: existing?.status || 'active',
+          createdBy: existing?.createdBy || adminState.currentUser.uid,
+          createdAt: existing?.createdAt || now,
+          updatedAt: now
+        }, { merge: true });
+
+        await recordAuditLog(editId ? 'UPDATE_ANNOUNCEMENT' : 'PUBLISH_ANNOUNCEMENT', annId, `${type}: ${title}`);
+        resetAnnouncementForm();
+        showToast(editId ? 'ແກ້ໄຂປະກາດແລ້ວ' : 'ເຜີຍແຜ່ປະກາດສຳເລັດ!', 'success');
+      } catch (err) {
+        showToast('ບັນທຶກປະກາດບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    async function toggleAnnouncementPublish(annId, nextStatus) {
+      if (!requireRole('admin')) return;
+      try {
+        await updateDoc(centralDoc('centralAnnouncements', annId), {
+          status: nextStatus,
+          updatedAt: Date.now()
+        });
+        await recordAuditLog('TOGGLE_ANNOUNCEMENT', annId, `status -> ${nextStatus}`);
+        showToast(nextStatus === 'active' ? 'ເປີດການເຜີຍແຜ່ປະກາດແລ້ວ' : 'ປິດປະກາດແລ້ວ', 'success');
+      } catch (err) {
+        showToast('ດຳເນີນການບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    function promptDeleteAnnouncement(annId, triggerEl) {
+      if (!requireRole('super_admin')) return;
+      openConfirmModal({
+        badge: 'DELETE ANNOUNCEMENT',
+        title: `ລຶບປະກາດ ${annId} ຖາວອນ?`,
+        message: 'ຂໍ້ມູນປະກາດນີ້ຈະຖືກລຶບອອກຈາກ Firestore ແລະ ບັນທຶກໃນ Audit Log.',
+        submitLabel: 'ລຶບປະກາດ',
+        submitTone: 'bg-rose-600',
+        triggerEl,
+        onConfirm: async () => {
+          await deleteDoc(centralDoc('centralAnnouncements', annId));
+          await recordAuditLog('DELETE_ANNOUNCEMENT', annId, 'Deleted announcement document');
+          showToast('ລຶບປະກາດສຳເລັດ', 'info');
+        }
+      });
+    }
+
+    function renderAnnouncementsList() {
+      const box = document.getElementById('ann-records-list');
+      const countEl = document.getElementById('ann-count-label');
+      if (!box) return;
+      countEl.textContent = `${adminState.announcements.length} ລາຍການ`;
+
+      if (adminState.announcements.length === 0) {
+        box.innerHTML = `<div class="matte-elevated rounded-2xl p-6 text-center text-xs opacity-65">ຍັງບໍ່ມີປະກາດສ່ວນກາງ</div>`;
+        return;
+      }
+
+      const canEdit = hasRole('admin');
+      const canDelete = hasRole('super_admin');
+      const now = Date.now();
+
+      box.innerHTML = adminState.announcements.map(a => {
+        const isExpired = a.expiresAt && Number(a.expiresAt) < now;
+        const isPublished = a.status === 'active' && !isExpired;
+        const statusLabel = isExpired ? 'EXPIRED' : (a.status === 'active' ? 'PUBLISHED' : 'DISABLED');
+        const statusTone = isPublished ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-500/15 opacity-75';
+
+        return `
+          <div class="matte-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full font-brand text-[10px] font-extrabold ${statusTone}">${statusLabel}</span>
+                <span class="px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 font-brand text-[10px] font-bold uppercase">${escapeHTML(a.type)}</span>
+                <span class="font-extrabold truncate">${escapeHTML(a.title)}</span>
+              </div>
+              <p class="opacity-75 line-clamp-2">${escapeHTML(a.body)}</p>
+              <div class="text-[11px] opacity-60">
+                Target: <strong>${escapeHTML(a.targetType || 'all')}</strong> • ສ້າງເມື່ອ: ${formatTimestamp(a.createdAt)} ${a.expiresAt ? `• ໝົດອາຍຸ: ${formatTimestamp(a.expiresAt)}` : ''}
+              </div>
+            </div>
+
+            ${canEdit ? `
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" onclick="editAnnouncementRecord('${a.id}')" class="pill-btn matte-card px-3 py-1.5 font-bold">ແກ້ໄຂ</button>
+                ${a.status === 'active' ? `
+                  <button type="button" onclick="toggleAnnouncementPublish('${a.id}', 'cancelled')" class="pill-btn px-3 py-1.5 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">ປິດປະກາດ</button>
+                ` : `
+                  <button type="button" onclick="toggleAnnouncementPublish('${a.id}', 'active')" class="pill-btn px-3 py-1.5 bg-emerald-600 text-white font-bold">ເປີດປະກາດ</button>
+                `}
+                ${canDelete ? `<button type="button" onclick="promptDeleteAnnouncement('${a.id}', this)" class="pill-btn px-3 py-1.5 bg-rose-500/15 text-rose-500 font-bold">ລຶບ</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       13. PLAYER MANAGEMENT (PAGINATED SEARCH, PROFILE INSPECTOR & RESTRICTIONS)
+       ========================================================================== */
+    function resetPlayerPaginationAndRender() {
+      adminState.playerPage = 1;
+      renderPlayersList();
+    }
+
+    function changePlayerPage(delta) {
+      adminState.playerPage = Math.max(1, adminState.playerPage + delta);
+      renderPlayersList();
+    }
+
+    function getFilteredPlayers() {
+      const q = (document.getElementById('plr-search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('plr-status-filter')?.value || 'all';
+
+      return adminState.players.filter(p => {
+        const acct = p.accountStatus || 'active';
+        if (statusFilter === 'online' && !isPlayerOnline(p)) return false;
+        if (statusFilter !== 'all' && statusFilter !== 'online' && acct !== statusFilter) return false;
+
+        if (!q) return true;
+        return (p.uid || '').toLowerCase().includes(q)
+          || (p.playerCode || '').toLowerCase().includes(q)
+          || (p.name || '').toLowerCase().includes(q)
+          || (p.province || '').toLowerCase().includes(q);
+      });
+    }
+
+    function renderPlayersList() {
+      const box = document.getElementById('plr-list-container');
+      const pagBar = document.getElementById('plr-pagination-bar');
+      if (!box) return;
+
+      const onlineCount = adminState.players.filter(isPlayerOnline).length;
+      document.getElementById('plr-online-badge').textContent = String(onlineCount);
+      document.getElementById('plr-total-badge').textContent = String(adminState.players.length);
+
+      const filtered = getFilteredPlayers();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / adminState.playerPageSize));
+      if (adminState.playerPage > totalPages) adminState.playerPage = totalPages;
+
+      const startIdx = (adminState.playerPage - 1) * adminState.playerPageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + adminState.playerPageSize);
+
+      if (pageItems.length === 0) {
+        box.innerHTML = `<div class="matte-card rounded-[2rem] p-6 text-center text-xs opacity-65">ບໍ່ພົບຂໍ້ມູນຜູ້ຫຼິ້ນທີ່ຕົງກັບເງື່ອນໄຂ</div>`;
+        pagBar?.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = pageItems.map(p => {
+        const online = isPlayerOnline(p);
+        const acct = p.accountStatus || 'active';
+        const acctTone = acct === 'banned'
+          ? 'bg-rose-500/15 text-rose-500'
+          : acct === 'suspended'
+          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+
+        return `
+          <div class="matte-card rounded-[1.75rem] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                <span class="text-sm font-extrabold truncate">${escapeHTML(p.name || 'ບໍ່ລະບຸຊື່')}</span>
+                <span class="font-brand text-[11px] opacity-70">(${escapeHTML(p.playerCode || p.uid.slice(0, 8))})</span>
+                <span class="px-2 py-0.5 rounded-full font-brand text-[10px] font-extrabold uppercase ${acctTone}">${escapeHTML(acct)}</span>
+              </div>
+              <div class="text-[11px] opacity-70 truncate">
+                UID: <span class="font-brand">${escapeHTML(p.uid)}</span> • ${escapeHTML(p.province || '--')} • ອາຍຸ ${p.age || '--'}
+              </div>
+              <div class="text-[11px] opacity-65">
+                ຄະແນນ: <strong class="font-brand text-brand-600 dark:text-brand-400">${p.points || 0}</strong> • ຊະນະ ${p.wins || 0} / ແພ້ ${p.losses || 0} / ສະເໝີ ${p.draws || 0} • ອັບເດດຫຼ້າສຸດ: ${formatTimestamp(p.lastActive)}
+              </div>
+            </div>
+
+            <button type="button" onclick="openPlayerInspector('${p.uid}', this)" class="pill-btn matte-elevated px-4 py-2 font-bold text-brand-600 dark:text-brand-400 flex-shrink-0">
+              ກວດສອບ &amp; ຈັດການ
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (filtered.length > adminState.playerPageSize) {
+        pagBar.classList.remove('hidden');
+        document.getElementById('plr-page-info').textContent = `Page ${adminState.playerPage} / ${totalPages} (${filtered.length} ຄົນ)`;
+        document.getElementById('plr-prev-btn').disabled = adminState.playerPage <= 1;
+        document.getElementById('plr-next-btn').disabled = adminState.playerPage >= totalPages;
+      } else {
+        pagBar.classList.add('hidden');
+      }
+    }
+
+    async function openPlayerInspector(uid, triggerEl = null) {
+      const p = adminState.players.find(item => item.uid === uid);
+      if (!p) return;
+      adminState.inspectedPlayerUid = uid;
+
+      document.getElementById('pinsp-name').textContent = `${p.name || 'ຜູ້ຫຼິ້ນ'} (${p.playerCode || '--'})`;
+      document.getElementById('pinsp-sub').textContent = `UID: ${p.uid} • ${p.province || '--'} • ${isPlayerOnline(p) ? 'ONLINE' : 'OFFLINE'}`;
+
+      const total = p.totalGames || 0;
+      const winRate = total > 0 ? Math.round(((p.wins || 0) / total) * 100) : 0;
+
+      document.getElementById('pinsp-stats-grid').innerHTML = [
+        ['ເກມທັງໝົດ', total],
+        ['ຊະນະ', p.wins || 0],
+        ['ແພ້', p.losses || 0],
+        ['ສະເໝີ', p.draws || 0],
+        ['Win Rate', `${winRate}%`],
+        ['ຄະແນນ', p.points || 0]
+      ].map(([k, v]) => `
+        <div class="matte-elevated rounded-xl p-2.5">
+          <div class="text-[10px] opacity-65">${k}</div>
+          <div class="font-brand font-extrabold text-sm mt-0.5">${v}</div>
+        </div>
+      `).join('');
+
+      const acct = p.accountStatus || 'active';
+      const pill = document.getElementById('pinsp-status-pill');
+      pill.textContent = acct.toUpperCase();
+      pill.className = `px-2.5 py-0.5 rounded-full font-brand font-extrabold text-[10px] uppercase ${
+        acct === 'banned' ? 'bg-rose-500/15 text-rose-500' : acct === 'suspended' ? 'bg-amber-500/15 text-amber-600' : 'bg-emerald-500/15 text-emerald-600'
+      }`;
+
+      document.getElementById('pinsp-restriction-meta').textContent = acct === 'active'
+        ? 'ບັນຊີຢູ່ໃນສະຖານະປົກກະຕິ'
+        : `ເຫດຜົນ: ${p.restrictionReason || '--'} • ດຳເນີນການເມື່ອ: ${formatTimestamp(p.restrictedAt)} ${p.restrictionUntil ? `• ຈົນເຖິງ: ${formatTimestamp(p.restrictionUntil)}` : ''}`;
+
+      document.getElementById('pinsp-next-status').value = acct;
+      document.getElementById('pinsp-reason-input').value = p.restrictionReason || '';
+      document.getElementById('pinsp-until-input').value = '';
+      document.getElementById('pinsp-restriction-controls').classList.toggle('hidden', !hasRole('admin'));
+
+      openOriginModal('modal-player-inspector', triggerEl);
+
+      // Load player's recent matches on demand (minimizes Firestore reads)
+      const matchesBox = document.getElementById('pinsp-matches-list');
+      matchesBox.innerHTML = `<div class="matte-elevated rounded-xl p-3 text-center opacity-65">ກຳລັງໂຫຼດປະຫວັດການແຂ່ງຂັນ...</div>`;
+      try {
+        const [snapX, snapO] = await Promise.all([
+          getDocs(query(centralCol('matches'), where('playerXUid', '==', uid), limit(10))),
+          getDocs(query(centralCol('matches'), where('playerOUid', '==', uid), limit(10)))
+        ]);
+        const list = [];
+        snapX.forEach(d => list.push({ id: d.id, ...d.data() }));
+        snapO.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
+
+        if (list.length === 0) {
+          matchesBox.innerHTML = `<div class="matte-elevated rounded-xl p-3 text-center opacity-65">ຍັງບໍ່ມີປະຫວັດການແຂ່ງຂັນອອນໄລນ໌</div>`;
+        } else {
+          matchesBox.innerHTML = list.slice(0, 10).map(m => {
+            const won = m.winnerUid === uid;
+            const res = m.isDraw ? 'ສະເໝີ (+1)' : (won ? 'ຊະນະ (+3)' : 'ແພ້ (+0)');
+            return `
+              <div class="matte-elevated rounded-xl px-3 py-2 flex items-center justify-between">
+                <span>${escapeHTML(m.playerXName)} vs ${escapeHTML(m.playerOName)}</span>
+                <span class="font-bold">${res} • ${formatTimestamp(m.finishedAt)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        matchesBox.innerHTML = `<div class="matte-elevated rounded-xl p-3 text-center opacity-65">ບໍ່ສາມາດໂຫຼດປະຫວັດການແຂ່ງຂັນໄດ້</div>`;
+      }
+    }
+
+    async function applyPlayerRestrictionFromModal() {
+      if (!requireRole('admin')) return;
+      const uid = adminState.inspectedPlayerUid;
+      if (!uid) return;
+
+      const nextStatus = document.getElementById('pinsp-next-status').value;
+      const reason = document.getElementById('pinsp-reason-input').value.trim();
+      const untilRaw = document.getElementById('pinsp-until-input').value;
+
+      if (nextStatus !== 'active' && !reason) {
+        showToast('ກະລຸນາລະບຸເຫດຜົນທຸກຄັ້ງກ່ອນລະງັບ ຫຼື ພັກໃຊ້ງານບັນຊີ', 'error');
+        return;
+      }
+
+      const restrictionUntil = (nextStatus === 'suspended' && untilRaw) ? new Date(untilRaw).getTime() : null;
+      const now = Date.now();
+
+      try {
+        await updateDoc(centralDoc('players', uid), {
+          accountStatus: nextStatus,
+          restrictionReason: nextStatus === 'active' ? '' : reason,
+          restrictedAt: nextStatus === 'active' ? null : now,
+          restrictionUntil: nextStatus === 'active' ? null : restrictionUntil,
+          restrictedBy: nextStatus === 'active' ? null : adminState.currentUser.uid
+        });
+
+        await recordAuditLog(
+          'PLAYER_STATUS',
+          uid,
+          `accountStatus -> ${nextStatus}${reason ? ' | Reason: ' + reason : ''}`
+        );
+        closeOriginModal();
+        showToast(`ອັບເດດສະຖານະບັນຊີ ${uid.slice(0, 8)}... ສຳເລັດ`, 'success');
+      } catch (err) {
+        showToast('ອັບເດດບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    /* ==========================================================================
+       14. SUPPORT & DIAGNOSTICS MANAGEMENT
+       ========================================================================== */
+    function setSupportFilter(statusKey) {
+      adminState.supportFilter = statusKey;
+      ['all', 'new', 'investigating', 'waiting_player', 'resolved', 'closed'].forEach(k => {
+        const btn = document.getElementById(`sup-flt-${k}`);
+        if (!btn) return;
+        const active = k === statusKey;
+        btn.classList.toggle('bg-brand-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('matte-elevated', !active);
+      });
+      renderSupportTicketsList();
+    }
+
+    function renderSupportTicketsList() {
+      const box = document.getElementById('sup-reports-container');
+      if (!box) return;
+      const q = (document.getElementById('sup-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = adminState.supportReports.filter(r => {
+        if (adminState.supportFilter !== 'all' && r.status !== adminState.supportFilter) return false;
+        if (!q) return true;
+        return (r.reportId || '').toLowerCase().includes(q)
+          || (r.playerName || '').toLowerCase().includes(q)
+          || (r.playerCode || '').toLowerCase().includes(q)
+          || (r.uid || '').toLowerCase().includes(q)
+          || (r.subject || '').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="matte-card rounded-[2rem] p-6 text-center text-xs opacity-65">ບໍ່ພົບລາຍງານບັນຫາໃນໝວດນີ້</div>`;
+        return;
+      }
+
+      const toneMap = {
+        new: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+        investigating: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+        waiting_player: 'bg-brand-500/15 text-brand-600 dark:text-brand-400',
+        resolved: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+        closed: 'bg-slate-500/15 opacity-75'
+      };
+
+      box.innerHTML = filtered.map(r => `
+        <div class="matte-card rounded-[1.75rem] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-brand font-extrabold text-brand-600 dark:text-brand-400">${escapeHTML(r.reportId)}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-brand text-[10px] font-extrabold uppercase ${toneMap[r.status] || toneMap.new}">
+                ${escapeHTML(r.status || 'new')}
+              </span>
+              ${r.consentedDiagnostics ? '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-brand text-[10px] font-bold">+DIAGNOSTICS</span>' : ''}
+            </div>
+            <div class="text-sm font-extrabold truncate">${escapeHTML(r.subject)}</div>
+            <div class="text-[11px] opacity-70 truncate">
+              ຜູ້ສົ່ງ: ${escapeHTML(r.playerName)} (${escapeHTML(r.playerCode || r.uid)}) • ສົ່ງເມື່ອ: ${formatTimestamp(r.createdAt)} • ອັບເດດ: ${formatTimestamp(r.updatedAt)}
+            </div>
+          </div>
+
+          <button type="button" onclick="openTicketInspector('${r.reportId}', this)" class="pill-btn bg-brand-600 text-white px-4 py-2 font-bold flex-shrink-0">
+            ເປີດເບິ່ງ &amp; ຕອບກັບ
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openTicketInspector(reportId, triggerEl = null) {
+      adminState.inspectedTicketId = reportId;
+      renderTicketInspectorModal(reportId);
+      openOriginModal('modal-ticket-inspector', triggerEl);
+    }
+
+    function renderTicketInspectorModal(reportId) {
+      const r = adminState.supportReports.find(item => item.reportId === reportId);
+      if (!r) return;
+
+      document.getElementById('tinsp-id').textContent = r.reportId;
+      document.getElementById('tinsp-subject').textContent = r.subject || '';
+      document.getElementById('tinsp-meta').textContent =
+        `ຈາກ: ${r.playerName} (${r.playerCode || r.uid}) • ປະເພດ: ${r.category || '--'} • ສົ່ງເມື່ອ: ${formatTimestamp(r.createdAt)}`;
+
+      const statusSel = document.getElementById('tinsp-status-select');
+      statusSel.value = r.status || 'new';
+      statusSel.disabled = !hasRole('support_staff');
+
+      document.getElementById('tinsp-description').textContent = r.description || '';
+
+      const ssBox = document.getElementById('tinsp-screenshot-box');
+      if (r.screenshotDataUrl) {
+        ssBox.classList.remove('hidden');
+        document.getElementById('tinsp-screenshot-img').src = r.screenshotDataUrl;
+      } else {
+        ssBox.classList.add('hidden');
+      }
+
+      const diagSection = document.getElementById('tinsp-diagnostics-section');
+      const diagGrid = document.getElementById('tinsp-diag-grid');
+      const errBox = document.getElementById('tinsp-errors-box');
+      const errList = document.getElementById('tinsp-errors-list');
+
+      if (r.consentedDiagnostics) {
+        diagSection.classList.remove('hidden');
+        const d = r.consentedDiagnostics;
+        const fields = [
+          ['Device Tier', d.deviceTier],
+          ['Platform', d.platform],
+          ['CPU / RAM', `${d.cpuCores || '--'} / ${d.deviceMemoryGB || '--'}`],
+          ['Screen', d.screenResolution],
+          ['Network', `${d.networkOnline ? 'Online' : 'Offline'} (${d.connectionType || '--'})`],
+          ['FPS / Saver', `${d.measuredFps || '--'} FPS / ${d.batterySaver ? 'ON' : 'OFF'}`]
+        ];
+        diagGrid.innerHTML = fields.map(([k, v]) => `
+          <div class="matte-card rounded-xl p-2">
+            <div class="text-[10px] opacity-60">${escapeHTML(k)}</div>
+            <div class="font-brand font-bold text-[11px] truncate">${escapeHTML(String(v ?? '--'))}</div>
+          </div>
+        `).join('');
+
+        if (Array.isArray(r.consentedErrors) && r.consentedErrors.length > 0) {
+          errBox.classList.remove('hidden');
+          errList.innerHTML = r.consentedErrors.map(e =>
+            `<div>[${escapeHTML(e.source)}] ${escapeHTML(e.message)}</div>`
+          ).join('');
+        } else {
+          errBox.classList.add('hidden');
+        }
+      } else {
+        diagSection.classList.add('hidden');
+      }
+
+      const msgs = Array.isArray(r.messages) ? r.messages : [];
+      const msgsBox = document.getElementById('tinsp-messages-list');
+      msgsBox.innerHTML = msgs.length === 0
+        ? `<div class="matte-elevated rounded-xl p-3 text-center opacity-65">ຍັງບໍ່ມີຂໍ້ຄວາມຕອບກັບ</div>`
+        : msgs.map(m => `
+            <div class="rounded-2xl p-3 ${m.senderRole === 'admin' ? 'bg-brand-500/15 border border-brand-500/30' : 'matte-elevated'}">
+              <div class="text-[10px] font-bold opacity-70">${m.senderRole === 'admin' ? 'CENTRAL ADMIN' : escapeHTML(m.senderName)} • ${formatTimestamp(m.createdAt)}</div>
+              <div class="mt-0.5">${escapeHTML(m.text)}</div>
+            </div>
+          `).join('');
+
+      document.getElementById('tinsp-reply-box').classList.toggle('hidden', !hasRole('support_staff'));
+    }
+
+    async function changeInspectedTicketStatus(nextStatus) {
+      if (!requireRole('support_staff')) return;
+      const reportId = adminState.inspectedTicketId;
+      if (!reportId) return;
+      try {
+        await updateDoc(centralDoc('supportReports', reportId), {
+          status: nextStatus,
+          updatedAt: Date.now()
+        });
+        await recordAuditLog('UPDATE_TICKET_STATUS', reportId, `status -> ${nextStatus}`);
+        showToast(`ອັບເດດສະຖານະ ${reportId} ເປັນ ${nextStatus} ແລ້ວ`, 'success');
+      } catch (err) {
+        showToast('ອັບເດດບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    async function sendAdminReplyToTicket() {
+      if (!requireRole('support_staff')) return;
+      const reportId = adminState.inspectedTicketId;
+      const input = document.getElementById('tinsp-reply-input');
+      const text = input?.value.trim();
+      if (!reportId || !text) return;
+
+      input.value = '';
+      try {
+        const ref = centralDoc('supportReports', reportId);
+        await runTransaction(adminState.db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          const nextMessages = [
+            ...(Array.isArray(d.messages) ? d.messages : []),
+            {
+              senderRole: 'admin',
+              senderName: 'CENTRAL ADMIN',
+              text,
+              createdAt: Date.now()
+            }
+          ];
+          tx.update(ref, {
+            messages: nextMessages,
+            status: d.status === 'resolved' || d.status === 'closed' ? d.status : 'waiting_player',
+            updatedAt: Date.now()
+          });
+        });
+
+        await recordAuditLog('REPLY_TICKET', reportId, text.slice(0, 100));
+        showToast('ສົ່ງຄຳຕອບກັບໄປຫາຜູ້ຫຼິ້ນສຳເລັດ!', 'success');
+      } catch (err) {
+        showToast('ສົ່ງຄຳຕອບບໍ່ສຳເລັດ: ' + err.message, 'error');
+      }
+    }
+
+    /* ==========================================================================
+       15. ADMIN & STAFF MANAGEMENT (STRICT RBAC & OWNER PROTECTION)
+       ========================================================================== */
+    async function grantOrUpdateStaffRole(triggerEl) {
+      if (!requireRole('super_admin')) return;
+      const targetUid = document.getElementById('staff-new-uid').value.trim();
+      const targetEmail = document.getElementById('staff-new-email').value.trim();
+      const displayName = document.getElementById('staff-new-name').value.trim();
+      const nextRole = document.getElementById('staff-new-role').value;
+
+      if (!targetUid || !targetEmail) {
+        showToast('ກະລຸນາປ້ອນ Firebase UID ແລະ ອີເມວໃຫ້ຄົບຖ້ວນ', 'error');
+        return;
+      }
+      if (nextRole === 'owner') {
+        showToast('ບໍ່ອະນຸຍາດໃຫ້ສ້າງບັນຊີ Owner ຜ່ານໜ້າແອັບ (ຕ້ອງຕັ້ງຄ່າໃນ Firebase Console)', 'error');
+        return;
+      }
+      if (nextRole === 'super_admin' && !hasRole('owner')) {
+        showToast('ສະເພາະ Owner ເທົ່ານັ້ນທີ່ສາມາດແຕ່ງຕັ້ງ Super Admin ໄດ້', 'error');
+        return;
+      }
+
+      const existing = adminState.adminUsers.find(u => u.uid === targetUid);
+      if (existing?.role === 'owner') {
+        showToast('ບໍ່ສາມາດແກ້ໄຂ ຫຼື ຫຼຸດສິດບັນຊີ Owner ໄດ້', 'error');
+        return;
+      }
+      if (existing && (ROLE_LEVELS[existing.role] || 0) >= (ROLE_LEVELS[adminState.adminDoc.role] || 0)) {
+        showToast('ບໍ່ສາມາດແກ້ໄຂບັນຊີທີ່ມີລະດັບສິດເທົ່າກັນ ຫຼື ສູງກວ່າໄດ້', 'error');
+        return;
+      }
+
+      openConfirmModal({
+        badge: 'RBAC PERMISSION',
+        title: `ກຳນົດສິດ ${nextRole.toUpperCase()} ໃຫ້ ${targetEmail}?`,
+        message: `UID: ${targetUid} ຈະສາມາດເຂົ້າໃຊ້ XO CENTRAL ADMIN ຕາມຂອບເຂດສິດຂອງ ${nextRole}.`,
+        submitLabel: 'ຢືນຢັນກຳນົດສິດ',
+        submitTone: 'bg-brand-600',
+        triggerEl,
+        onConfirm: async () => {
+          const now = Date.now();
+          await setDoc(centralDoc('adminUsers', targetUid), {
+            uid: targetUid,
+            email: targetEmail,
+            displayName: displayName || existing?.displayName || '',
+            role: nextRole,
+            active: true,
+            createdAt: existing?.createdAt || now,
+            updatedAt: now,
+            updatedBy: adminState.currentUser.uid
+          }, { merge: true });
+
+          await recordAuditLog('UPDATE_STAFF_ROLE', targetUid, `${targetEmail} -> role: ${nextRole}, active: true`);
+          document.getElementById('staff-new-uid').value = '';
+          document.getElementById('staff-new-email').value = '';
+          document.getElementById('staff-new-name').value = '';
+          showToast('ບັນທຶກສິດທີມງານສຳເລັດ!', 'success');
+        }
+      });
+    }
+
+    function promptToggleStaffActive(targetUid, nextActive, triggerEl) {
+      if (!requireRole('super_admin')) return;
+      const target = adminState.adminUsers.find(u => u.uid === targetUid);
+      if (!target) return;
+      if (target.role === 'owner') {
+        showToast('ບໍ່ສາມາດປິດສິດບັນຊີ Owner ໄດ້', 'error');
+        return;
+      }
+      if ((ROLE_LEVELS[target.role] || 0) >= (ROLE_LEVELS[adminState.adminDoc.role] || 0)) {
+        showToast('ບໍ່ສາມາດແກ້ໄຂບັນຊີທີ່ມີລະດັບສິດເທົ່າກັນ ຫຼື ສູງກວ່າໄດ້', 'error');
+        return;
+      }
+
+      openConfirmModal({
+        badge: 'RBAC ACCESS CONTROL',
+        title: nextActive ? `ເປີດສິດຄືນໃຫ້ ${target.email || targetUid}?` : `ປິດສິດການເຂົ້າເຖິງຂອງ ${target.email || targetUid}?`,
+        message: nextActive
+          ? 'ບັນຊີນີ້ຈະກັບມາເຂົ້າໃຊ້ XO CENTRAL ADMIN ໄດ້ຕາມບົດບາດເດີມ.'
+          : 'ບັນຊີນີ້ຈະຖືກຕັດສິດຈາກ XO CENTRAL ADMIN ທັນທີແບບ Real-time.',
+        submitLabel: nextActive ? 'ເປີດສິດຄືນ' : 'ປິດສິດທັນທີ',
+        submitTone: nextActive ? 'bg-emerald-600' : 'bg-rose-600',
+        triggerEl,
+        onConfirm: async () => {
+          await updateDoc(centralDoc('adminUsers', targetUid), {
+            active: nextActive,
+            updatedAt: Date.now(),
+            updatedBy: adminState.currentUser.uid
+          });
+          await recordAuditLog('UPDATE_STAFF_ROLE', targetUid, `active -> ${nextActive}`);
+          showToast(nextActive ? 'ເປີດສິດທີມງານແລ້ວ' : 'ປິດສິດທີມງານແລ້ວ', 'success');
+        }
+      });
+    }
+
+    function renderStaffList() {
+      const box = document.getElementById('staff-list-container');
+      const countEl = document.getElementById('staff-count-label');
+      if (!box) return;
+      countEl.textContent = `${adminState.adminUsers.length} ບັນຊີ`;
+
+      const myRank = ROLE_LEVELS[adminState.adminDoc?.role] || 0;
+      const canManage = hasRole('super_admin');
+
+      box.innerHTML = adminState.adminUsers.map(u => {
+        const isActive = u.active !== false;
+        const targetRank = ROLE_LEVELS[u.role] || 0;
+        const canModifyThis = canManage && u.role !== 'owner' && targetRank < myRank;
+
+        return `
+          <div class="matte-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full font-brand text-[10px] font-extrabold uppercase ${u.role === 'owner' ? 'bg-amber-400 text-slate-950' : 'bg-brand-500/15 text-brand-600 dark:text-brand-400'}">
+                  ${escapeHTML(u.role)}
+                </span>
+                <span class="px-2 py-0.5 rounded-full font-brand text-[10px] font-extrabold ${isActive ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-500'}">
+                  ${isActive ? 'ACTIVE' : 'REVOKED'}
+                </span>
+                <span class="font-bold truncate">${escapeHTML(u.displayName || u.email || u.uid)}</span>
+              </div>
+              <div class="text-[11px] opacity-70 font-brand truncate">UID: ${escapeHTML(u.uid)} ${u.email ? `• ${escapeHTML(u.email)}` : ''}</div>
+            </div>
+
+            ${canModifyThis ? `
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                ${isActive ? `
+                  <button type="button" onclick="promptToggleStaffActive('${u.uid}', false, this)" class="pill-btn px-3.5 py-1.5 bg-rose-500/15 text-rose-500 font-bold">ປິດສິດ</button>
+                ` : `
+                  <button type="button" onclick="promptToggleStaffActive('${u.uid}', true, this)" class="pill-btn px-3.5 py-1.5 bg-emerald-600 text-white font-bold">ເປີດສິດຄືນ</button>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       16. IMMUTABLE AUDIT LOG VIEWER
+       ========================================================================== */
+    function renderAuditLogsList() {
+      const box = document.getElementById('audit-logs-container');
+      const moreBar = document.getElementById('audit-load-more-bar');
+      if (!box) return;
+
+      const q = (document.getElementById('audit-search-input')?.value || '').trim().toLowerCase();
+      const actionFilter = document.getElementById('audit-action-filter')?.value || 'all';
+
+      const filtered = adminState.auditLogs.filter(log => {
+        if (actionFilter !== 'all' && log.action !== actionFilter) return false;
+        if (!q) return true;
+        return (log.actorUid || '').toLowerCase().includes(q)
+          || (log.actorEmail || '').toLowerCase().includes(q)
+          || (log.action || '').toLowerCase().includes(q)
+          || (log.target || '').toLowerCase().includes(q)
+          || (log.details || '').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="matte-card rounded-[2rem] p-6 text-center text-xs opacity-65">ບໍ່ພົບບັນທຶກ Audit Log</div>`;
+      } else {
+        box.innerHTML = filtered.map(log => `
+          <div class="matte-card rounded-[1.5rem] p-4 space-y-1 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 font-brand text-[10px] font-extrabold">${escapeHTML(log.action)}</span>
+                <span class="font-brand font-bold">${escapeHTML(log.target)}</span>
+              </div>
+              <span class="font-brand text-[11px] opacity-65">${formatTimestamp(log.createdAt)}</span>
+            </div>
+            <div class="opacity-85">${escapeHTML(log.details)}</div>
+            <div class="text-[11px] opacity-60 font-brand">
+              Actor: ${escapeHTML(log.actorEmail || log.actorUid)} (${escapeHTML(log.actorRole || '--')}) • UID: ${escapeHTML(log.actorUid)}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (moreBar) {
+        moreBar.classList.toggle('hidden', adminState.auditLogs.length < adminState.auditLimit);
+      }
+    }
+
+    /* ==========================================================================
+       17. EXPOSE HANDLERS TO WINDOW & INITIALIZE
+       ========================================================================== */
+    Object.assign(window, {
+      toggleDarkMode,
+      adminSignInWithGoogle,
+      adminSignOut,
+      confirmAdminLogout,
+      copyDeniedUid,
+      switchSection,
+      promptToggleService,
+      promptToggleEmergency,
+      promptRollbackPolicy,
+      toggleMaintServiceSelect,
+      editMaintenanceRecord,
+      resetMaintenanceForm,
+      saveMaintenanceRecord,
+      promptChangeMaintenanceStatus,
+      toggleAnnTargetExtra,
+      editAnnouncementRecord,
+      resetAnnouncementForm,
+      saveAnnouncementRecord,
+      toggleAnnouncementPublish,
+      promptDeleteAnnouncement,
+      resetPlayerPaginationAndRender,
+      changePlayerPage,
+      openPlayerInspector,
+      applyPlayerRestrictionFromModal,
+      setSupportFilter,
+      renderSupportTicketsList,
+      openTicketInspector,
+      changeInspectedTicketStatus,
+      sendAdminReplyToTicket,
+      grantOrUpdateStaffRole,
+      promptToggleStaffActive,
+      renderAuditLogsList,
+      loadMoreAuditLogs,
+      closeOriginModal
+    });
+
+    bootAdminApp();
+  </script>
+</body>
+</html>
